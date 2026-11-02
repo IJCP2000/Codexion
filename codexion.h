@@ -65,7 +65,7 @@ typedef struct s_dongle
 
 }t_dongle;
 
-t_arguments         arguments_structure_filling(int *int_arguments, int scheduler);
+t_arguments         *arguments_structure_filling(int *int_arguments, int scheduler);
 int                 *validation_int_args(int argc, char **argv);
 int                 valid_scheduler(char *scheduler);
 

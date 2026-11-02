@@ -7,29 +7,33 @@
 // if any checker/ an error happens, returns Null
 // to main (add in main if Null if returned,
 // from helper function, end program and show error message)
-t_arguments struct_and_check(int argc, char **argv)
+t_arguments *struct_and_check(int argc, char **argv)
 {
     int scheduler;
     int *int_args;
+    t_arguments *args;
 
     scheduler = 0;
 
     int_args = validation_int_args(argc, argv);
-    scheduler = valid_scheduler(argv[9]);
+    scheduler = valid_scheduler(argv[8]);
     if (int_args == NULL || scheduler == NULL)
     {
         printf("Error: Invalid argument given.");
         free(int_args);
         return;
     }
-    return(arguments_structure_filling(int_args, scheduler));
+
+    args = arguments_structure_filling(int_args, scheduler);
+    free(int_args);
+    return (args);
 }
 
 // if scheduler = 3 is def
 // if scheduler = 4 is fifo
 int main(int argc, char **argv)
 {
-    t_arguments input_argmts;
+    t_arguments *input_argmts;
     int i;
     i = 0;
 
@@ -42,7 +46,7 @@ int main(int argc, char **argv)
     input_argmts = struct_and_check(argc, argv);
     // initialize priority list and each coder thread
 
-    while( i < input_argmts.number_of_coders)
+    while(i < input_argmts->number_of_coders)
     // Initialize the coder threads
     // create the doongles
     // Initialize the priority queue

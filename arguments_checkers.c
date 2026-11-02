@@ -22,13 +22,15 @@ t_arguments *arguments_structure_filling(int *int_arguments, int scheduler)
     if(scheduler != 3 && scheduler != 4)
     {
         printf("Error: Invalid Scheduler given as argument.");
-        return;
+        return(NULL);
     }
 
     if (int_arguments == NULL)
-        return;
+        return(NULL);
     
-    t_arguments *variables;
+    t_arguments *variables = malloc(sizeof(t_arguments));
+    if(!variables)
+        return(NULL);
 
     variables->number_of_coders = int_arguments[0];
     variables->time_to_burnout = int_arguments[1];
@@ -52,7 +54,7 @@ int *validation_int_args(int argc, char **argv)
     if (!int_arguments)
         return NULL;
 
-    while (i < 8)
+    while (i < 7)
     {
         int_arguments[i] = atoi(argv[i + 1]);
         if (int_arguments[i] <= 0 && argv[i + 1][0] != '0')
