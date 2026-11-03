@@ -21,7 +21,7 @@ t_arguments *struct_and_check(int argc, char **argv)
     {
         printf("Error: Invalid argument given.");
         free(int_args);
-        return;
+        return (NULL);
     }
 
     args = arguments_structure_filling(int_args, scheduler);
@@ -29,11 +29,33 @@ t_arguments *struct_and_check(int argc, char **argv)
     return (args);
 }
 
+t_dongle *init_dongle_struct(t_priority *priority_queue)
+{
+    t_dongle *dongle_struct;
+
+    dongle_struct = malloc(sizeof(t_dongle));
+    if(!dongle_struct)
+        return (NULL);
+
+    if(pthread_mutex_init(&dongle_struct->mutex, NULL) != 0)
+    {
+        free(dongle_struct);
+        return (NULL);
+    }
+
+    dongle_struct->cooldown_timer = 0;
+    dongle_struct->is_available = true;
+    dongle_struct->coders_priority_queue = priority_queue;
+    return (dongle_struct);
+}
+
 // if scheduler = 3 is def
 // if scheduler = 4 is fifo
 int main(int argc, char **argv)
 {
     t_arguments *input_argmts;
+    t_priority *priority_queue;
+    t_dongle **dongles_array;
     int i;
     i = 0;
 
@@ -44,9 +66,27 @@ int main(int argc, char **argv)
     }
     // will probably need to check this once again
     input_argmts = struct_and_check(argc, argv);
-    // initialize priority list and each coder thread
+    if(!input_argmts)
+        return(1);
+
+    dongles_array = malloc(sizeof(t_dongle *) * input_argmts->number_of_coders);
+    if(!dongles_array)
+    {
+        free(input_argmts);
+        return(1);
+    }
 
     while(i < input_argmts->number_of_coders)
+    {
+        // I can't pass the same priority queue to all doongles
+        // as it mentions in the subject
+        // "Each individual dongle must track its own
+        // independent waiting line of coders contending for that specific dongle"
+        priority_queue = init_priority_queue(input_argmts->number_of_coders);
+        dongles_array[i] = init_dongle_struct(priority_queue);
+        i++;
+    }
+
     // Initialize the coder threads
     // create the doongles
     // Initialize the priority queue

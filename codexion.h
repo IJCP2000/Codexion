@@ -66,6 +66,9 @@ typedef struct s_dongle
 }t_dongle;
 
 t_arguments         *arguments_structure_filling(int *int_arguments, int scheduler);
+t_priority          *init_priority_queue(int number_of_coders);
+void                swap_coders(t_request *a, t_request *b);
+void                add_request(t_priority *queue, int coder_id, long coder_priority_key);
 int                 *validation_int_args(int argc, char **argv);
 int                 valid_scheduler(char *scheduler);
 
