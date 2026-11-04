@@ -8,6 +8,7 @@
 # include <sys/time.h>
 # include <limits.h>
 # include <stdbool.h>
+# include <sys/time.h>
 
 
 typedef struct s_arguments
@@ -26,11 +27,13 @@ typedef struct s_arguments
 typedef struct s_coder_thread
 {
     int             id;
-    int             burned_out;
+    bool            burned_out;
     int             compilations_made;
+    long            thread_starting_time;
     long            last_compile_start;
     pthread_mutex_t *right_hand;
     pthread_mutex_t *left_hand;
+    pthread_mutex_t message;
 } t_coder;
 
 
@@ -71,5 +74,6 @@ void                swap_coders(t_request *a, t_request *b);
 void                add_request(t_priority *queue, int coder_id, long coder_priority_key);
 int                 *validation_int_args(int argc, char **argv);
 int                 valid_scheduler(char *scheduler);
+long                get_current_time(void);
 
 #endif

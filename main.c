@@ -87,7 +87,11 @@ int main(int argc, char **argv)
         i++;
     }
 
+    // coders threads loop
+    while (1)
+    {
+        break;
+    }
+
     // Initialize the coder threads
-    // create the doongles
-    // Initialize the priority queue
 }
