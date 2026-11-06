@@ -43,6 +43,7 @@ t_arguments *arguments_structure_filling(int *int_arguments, int scheduler)
 
     return variables;
 }
+
 // int args checker of validation
 int *validation_int_args(int argc, char **argv)
 {

@@ -26,11 +26,14 @@ typedef struct s_arguments
 
 typedef struct s_coder_thread
 {
-    int             id;
     bool            burned_out;
+    int             id;
+    int             status;
     int             compilations_made;
+    // do i need thread_starting_time ? for what ?
     long            thread_starting_time;
     long            last_compile_start;
+    long            coder_priority_key;
     pthread_mutex_t *right_hand;
     pthread_mutex_t *left_hand;
     pthread_mutex_t message;
