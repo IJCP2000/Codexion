@@ -71,12 +71,20 @@ typedef struct s_dongle
 
 }t_dongle;
 
+// arguments_checkers.c
 t_arguments         *arguments_structure_filling(int *int_arguments, int scheduler);
+int                 *validation_int_args(char **argv);
+int                 valid_scheduler(char *scheduler);
+t_arguments         *struct_and_check(int argc, char **argv);
+// priority_queue.c
 t_priority          *init_priority_queue(int number_of_coders);
 void                swap_coders(t_request *a, t_request *b);
 void                add_request(t_priority *queue, int coder_id, long coder_priority_key);
-int                 *validation_int_args(int argc, char **argv);
-int                 valid_scheduler(char *scheduler);
+// utils.c
 long                get_current_time(void);
+t_dongle            *init_dongle_struct(t_priority *priority_queue);
+t_coder             *init_coder_struct(int i);
+// main.c
+int                 main(int argc, char **argv);
 
 #endif

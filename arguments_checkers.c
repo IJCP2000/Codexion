@@ -45,7 +45,7 @@ t_arguments *arguments_structure_filling(int *int_arguments, int scheduler)
 }
 
 // int args checker of validation
-int *validation_int_args(int argc, char **argv)
+int *validation_int_args(char **argv)
 {
     int i;
     i = 0;
@@ -95,6 +95,36 @@ int valid_scheduler(char *scheduler)
         return 3;
 
     return (NULL);
+}
+
+// helper function for arguments chekers
+// main input arguments checker function
+t_arguments *struct_and_check(int argc, char **argv)
+{
+    int scheduler;
+    int *int_args;
+    t_arguments *args;
+
+    scheduler = 0;
+
+    if (argc != 9)
+    {
+        printf("Error: Not enought arguments to initialize program.");
+        return (NULL);
+    }
+
+    int_args = validation_int_args(argv);
+    scheduler = valid_scheduler(argv[8]);
+    if (int_args == NULL || scheduler == NULL)
+    {
+        printf("Error: Invalid argument given.");
+        free(int_args);
+        return (NULL);
+    }
+
+    args = arguments_structure_filling(int_args, scheduler);
+    free(int_args);
+    return (args);
 }
 
 /*
