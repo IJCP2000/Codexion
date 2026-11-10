@@ -4,6 +4,7 @@
 # include <unistd.h>
 # include <stdlib.h>
 # include <stdio.h>
+# include <string.h>
 # include <pthread.h>
 # include <sys/time.h>
 # include <limits.h>
@@ -70,6 +71,22 @@ typedef struct s_dongle
     t_priority      *coders_priority_queue;
 
 }t_dongle;
+
+typedef struct s_simulation
+{
+    t_arguments     *args;
+    t_coder         **coders;
+    t_dongle        **dongles;
+    long            starting_time;
+    // message mutex
+    pthread_mutex_t message;
+    // prevents possible data races
+    // if a variable changes at the same time
+    // monitor is checking it a error could happen
+    // with this mutex that is prevented
+    pthread_mutex_t state_mutex;
+    bool            stop_simulation;
+}t_simulation;
 
 // arguments_checkers.c
 t_arguments         *arguments_structure_filling(int *int_arguments, int scheduler);

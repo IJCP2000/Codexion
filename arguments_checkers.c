@@ -72,29 +72,11 @@ int *validation_int_args(char **argv)
 // scheduler validator
 int valid_scheduler(char *scheduler)
 {
-    int i;
-    char *fifo;
-    char *edf;
-    size_t check;
-
-    i = 0;
-    check = 0;
-    fifo = "fifo";
-    edf = "edf";
-
-    while((scheduler[i] != '\0'))
-    {
-        if ((scheduler[i] == fifo[i]) || (scheduler[i] == edf[i]))
-            check++;
-        i++;
-    }
-    if (check == strlen(fifo))
-        return 4;
-
-    if (check == strlen(edf))
-        return 3;
-
-    return (NULL);
+    if(strcmp(scheduler, "fifo") == 0)
+        return (4);
+    if(strcmp(scheduler, "edf") == 0)
+        return (3);
+    return (0);
 }
 
 // helper function for arguments chekers
@@ -115,7 +97,7 @@ t_arguments *struct_and_check(int argc, char **argv)
 
     int_args = validation_int_args(argv);
     scheduler = valid_scheduler(argv[8]);
-    if (int_args == NULL || scheduler == NULL)
+    if (int_args == NULL || scheduler == 0)
     {
         printf("Error: Invalid argument given.");
         free(int_args);

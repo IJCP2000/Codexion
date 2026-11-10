@@ -8,6 +8,7 @@ long get_current_time(void)
 
     if(gettimeofday(&time, NULL) != 0)
         printf("Error: gettimeofday() error.");
+
     return ((time.tv_sec * 1000) + (time.tv_usec / 1000));
 }
 
@@ -39,16 +40,8 @@ t_coder *init_coder_struct(int i)
     if(!coder_struct)
         return  (NULL);
 
-    if((pthread_mutex_init(&coder_struct->right_hand, NULL) != 0) ||
-        (pthread_mutex_init(&coder_struct->left_hand, NULL) != 0) ||
-        (pthread_mutex_init(&coder_struct->message, NULL) != 0))
-    {
-        free(coder_struct);
-        return (NULL);
-    }
-
     coder_struct->burned_out = false;
-    coder_struct->id = i;
+    coder_struct->id = i + 1;
     // Status variable:
     // Initialized = 0, Compilling = 1, Debugging = 2,
     // Refactoring = 3, Waithing = 4;

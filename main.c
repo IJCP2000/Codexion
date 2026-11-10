@@ -9,7 +9,7 @@ int main(int argc, char **argv)
     t_priority *priority_queue;
     t_dongle **dongles_array;
     t_coder **coders_array;
-    long current_time;
+    long starting_time;
     int i;
     i = 0;
 
@@ -32,7 +32,11 @@ int main(int argc, char **argv)
         return(1);
     }
 
-    current_time = get_current_time();
+    // stores when the program has been started
+    starting_time = get_current_time();
+
+    // initialization and consequently memory allocation
+    // for dongle & coders structs;
     while(i < input_argmts->number_of_coders)
     {
         // I can't pass the same priority queue to all doongles
@@ -43,14 +47,18 @@ int main(int argc, char **argv)
         dongles_array[i] = init_dongle_struct(priority_queue);
         // initialization of coder threads
         coders_array[i] = init_coder_struct(i);
+        // positions of the dongles given in subject;
+        coders_array[i]->left_hand = &dongles_array[i]->mutex;
+        coders_array[i]->right_hand = &dongles_array[(i + 1) % input_argmts->number_of_coders]->mutex;
+        // "If a coder did not start compiling within
+        // time_to_burnout milliseconds since the beginning
+        // of their last compile or the beginning of the simulation,
+        // they burn out."
+        coders_array[i]->last_compile_start = starting_time;
         i++;
     }
 
-    // coders threads loop
-    while (1)
-    {
-        break;
-    }
-
+    // routine file where the while loop happens
+    simulation(dongles_array, coders_array, starting_time);
     // Initialize the coder threads
 }
