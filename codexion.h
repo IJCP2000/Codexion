@@ -86,6 +86,7 @@ typedef struct s_simulation
     // with this mutex that is prevented
     pthread_mutex_t state_mutex;
     bool            stop_simulation;
+    bool            compiles_required_completed;
 }t_simulation;
 
 // arguments_checkers.c
@@ -101,7 +102,16 @@ void                add_request(t_priority *queue, int coder_id, long coder_prio
 long                get_current_time(void);
 t_dongle            *init_dongle_struct(t_priority *priority_queue);
 t_coder             *init_coder_struct(int i);
+t_simulation        *init_simulation(t_arguments *input_argmts,
+                                     t_coder **coders_array,
+                                     t_dongle **dongles_array,
+                                     long starting_time);
 // main.c
+t_dongle            **dongles_array_malloc(t_dongle **dongles_array, t_arguments *input_argmts);
+t_coder             **coders_array_malloc(t_coder **coders_array, t_arguments *input_argmts);
 int                 main(int argc, char **argv);
+// simulation.c
+void                *monitor(t_simulation *simulation_data);
+void                simulation_loop(t_simulation *simulation_data);
 
 #endif

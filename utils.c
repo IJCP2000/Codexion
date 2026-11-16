@@ -52,6 +52,26 @@ t_coder *init_coder_struct(int i)
     coder_struct->coder_priority_key = 0;
     return(coder_struct);
 }
+
+// t_simulation initialization
+t_simulation *init_simulation(t_arguments *input_argmts, t_coder **coders_array,
+                              t_dongle **dongles_array, long starting_time)
+{
+    t_simulation *simulation_struct;
+
+    simulation_struct = malloc(sizeof(t_simulation));
+    if(!simulation_struct)
+        return  (NULL);
+
+    simulation_struct->args = input_argmts;
+    simulation_struct->coders = coders_array;
+    simulation_struct->dongles = dongles_array;
+    simulation_struct->starting_time = starting_time;
+    simulation_struct->stop_simulation = false;
+    simulation_struct->compiles_required_completed = false;
+    return(simulation_struct);
+}
+
 // don't forget to do the calculation
 // get_current_time() - thread starting time
 // to get the correct time as asked in subjct

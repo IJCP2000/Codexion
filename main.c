@@ -1,6 +1,30 @@
 #include "codexion.h"
 
 
+// allocate memory for dongles_array
+t_dongle **dongles_array_malloc(t_dongle **dongles_array, t_arguments *input_argmts)
+{
+    dongles_array = malloc(sizeof(t_dongle *) * input_argmts->number_of_coders);
+    if(!dongles_array)
+    {
+        free(input_argmts);
+        return(1);
+    }
+    return(dongles_array);
+}
+
+// allocate memory for coders_array
+t_coder **coders_array_malloc(t_coder **coders_array, t_arguments *input_argmts)
+{
+    coders_array = malloc(sizeof(t_coder *) * input_argmts->number_of_coders);
+    if(!coders_array)
+    {
+        free(input_argmts);
+        return(1);
+    }
+    return(coders_array);
+}
+
 // if scheduler = 3 is def
 // if scheduler = 4 is fifo
 int main(int argc, char **argv)
@@ -9,6 +33,7 @@ int main(int argc, char **argv)
     t_priority *priority_queue;
     t_dongle **dongles_array;
     t_coder **coders_array;
+    t_simulation *simulation_data;
     long starting_time;
     int i;
     i = 0;
@@ -18,20 +43,8 @@ int main(int argc, char **argv)
     if(!input_argmts)
         return(1);
 
-    dongles_array = malloc(sizeof(t_dongle *) * input_argmts->number_of_coders);
-    if(!dongles_array)
-    {
-        free(input_argmts);
-        return(1);
-    }
-
-    coders_array = malloc(sizeof(t_coder *) * input_argmts->number_of_coders);
-    if(!coders_array)
-    {
-        free(input_argmts);
-        return(1);
-    }
-
+    dongles_array = dongles_array_malloc(dongles_array, input_argmts);
+    coders_array = coders_array_malloc(coders_array, input_argmts);
     // stores when the program has been started
     starting_time = get_current_time();
 
@@ -58,7 +71,9 @@ int main(int argc, char **argv)
         i++;
     }
 
+    simulation_data = init_simulation(input_argmts, coders_array,
+                                      dongles_array, starting_time);
     // routine file where the while loop happens
-    simulation(dongles_array, coders_array, starting_time);
+    simulation_loop(simulation_data);
     // Initialize the coder threads
 }
