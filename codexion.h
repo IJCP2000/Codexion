@@ -27,9 +27,8 @@ typedef struct s_arguments
 
 typedef struct s_coder_thread
 {
-    bool            burned_out;
-    int             id;
-    int             status;
+    pthread_t       id;
+    char            *status;
     int             compilations_made;
     // do i need thread_starting_time ? for what ?
     long            thread_starting_time;
@@ -37,7 +36,7 @@ typedef struct s_coder_thread
     long            coder_priority_key;
     pthread_mutex_t *right_hand;
     pthread_mutex_t *left_hand;
-    pthread_mutex_t message;
+    t_simulation    *datas_and_mutexes;
 } t_coder;
 
 
@@ -86,6 +85,8 @@ typedef struct s_simulation
     // with this mutex that is prevented
     pthread_mutex_t state_mutex;
     bool            stop_simulation;
+    // need to create an array *to store the ids
+    // of the coders threads who have reached the goal ?
     bool            compiles_required_completed;
 }t_simulation;
 
@@ -97,7 +98,7 @@ t_arguments         *struct_and_check(int argc, char **argv);
 // priority_queue.c
 t_priority          *init_priority_queue(int number_of_coders);
 void                swap_coders(t_request *a, t_request *b);
-void                add_request(t_priority *queue, int coder_id, long coder_priority_key);
+void                add_request(t_priority *queue, pthread_t coder_id, long coder_priority_key);
 // utils.c
 long                get_current_time(void);
 t_dongle            *init_dongle_struct(t_priority *priority_queue);
@@ -106,12 +107,13 @@ t_simulation        *init_simulation(t_arguments *input_argmts,
                                      t_coder **coders_array,
                                      t_dongle **dongles_array,
                                      long starting_time);
+// utils_2.c
+void                free_all(priority_queue, dongles_array, coders_array);
 // main.c
 t_dongle            **dongles_array_malloc(t_dongle **dongles_array, t_arguments *input_argmts);
 t_coder             **coders_array_malloc(t_coder **coders_array, t_arguments *input_argmts);
 int                 main(int argc, char **argv);
 // simulation.c
 void                *monitor(t_simulation *simulation_data);
-void                simulation_loop(t_simulation *simulation_data);
-
+void                *simulation(void *coder);
 #endif

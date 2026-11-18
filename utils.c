@@ -40,12 +40,8 @@ t_coder *init_coder_struct(int i)
     if(!coder_struct)
         return  (NULL);
 
-    coder_struct->burned_out = false;
     coder_struct->id = i + 1;
-    // Status variable:
-    // Initialized = 0, Compilling = 1, Debugging = 2,
-    // Refactoring = 3, Waithing = 4;
-    coder_struct->status = 0;
+    coder_struct->status = "";
     coder_struct->compilations_made = 0;
     coder_struct->thread_starting_time = 0;
     coder_struct->last_compile_start = 0;

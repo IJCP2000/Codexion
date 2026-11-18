@@ -73,7 +73,15 @@ int main(int argc, char **argv)
 
     simulation_data = init_simulation(input_argmts, coders_array,
                                       dongles_array, starting_time);
-    // routine file where the while loop happens
-    simulation_loop(simulation_data);
+    i = 0;
+    while(i < input_argmts->number_of_coders)
+    {
+        coders_array[i]->datas_and_mutexes = simulation_data;
+        pthread_create(&coders_array[i]->id, NULL,
+                       simulation, &coders_array[i]);
+        i++;
+    }
     // Initialize the coder threads
+    free_all(priority_queue, dongles_array, coders_array);
+    return (0);
 }

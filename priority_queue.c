@@ -50,7 +50,7 @@ void swap_coders(t_request *a, t_request *b)
 // the min-heap priority queue
 // It's called every time a coder thread requests acess
 // to dongles
-void add_request(t_priority *queue, int coder_id, long coder_priority_key)
+void add_request(t_priority *queue, pthread_t coder_id, long coder_priority_key)
 {
     int current_idx;
     int parent_idx;
