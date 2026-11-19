@@ -27,15 +27,16 @@ typedef struct s_arguments
 
 typedef struct s_coder_thread
 {
-    pthread_t       id;
+    int             id;
+    pthread_t       thread_id;
     char            *status;
     int             compilations_made;
     // do i need thread_starting_time ? for what ?
     long            thread_starting_time;
     long            last_compile_start;
     long            coder_priority_key;
-    pthread_mutex_t *right_hand;
-    pthread_mutex_t *left_hand;
+    t_dongle        *right_hand;
+    t_dongle        *left_hand;
     t_simulation    *datas_and_mutexes;
 } t_coder;
 
@@ -116,4 +117,6 @@ int                 main(int argc, char **argv);
 // simulation.c
 void                *monitor(t_simulation *simulation_data);
 void                *simulation(void *coder);
+// simulation_utils.c
+long priority_key(int scheduler, t_coder *coder, t_simulation    *datas_and_mutexes);
 #endif

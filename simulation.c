@@ -39,17 +39,6 @@ void *monitor(t_simulation *simulation_data)
     }
 }
 
-long priority_key(int scheduler, t_coder *coder,
-                  t_simulation    *datas_and_mutexes)
-{
-    if (scheduler == 3)
-        return(get_current_time());
-    else if (scheduler == 4)
-        return((coder->last_compile_start) +(
-                datas_and_mutexes->args->time_to_burnout));
-    return (NULL);
-}
-
 void *simulation(void *arg)
 {
     t_coder *coder;
@@ -66,10 +55,7 @@ void *simulation(void *arg)
 
     while(1)
     {
-        if(coder->status = "")
-        {
 
-        }
     }
 
 

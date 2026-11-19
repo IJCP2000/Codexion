@@ -61,8 +61,8 @@ int main(int argc, char **argv)
         // initialization of coder threads
         coders_array[i] = init_coder_struct(i);
         // positions of the dongles given in subject;
-        coders_array[i]->left_hand = &dongles_array[i]->mutex;
-        coders_array[i]->right_hand = &dongles_array[(i + 1) % input_argmts->number_of_coders]->mutex;
+        coders_array[i]->left_hand = dongles_array[i];
+        coders_array[i]->right_hand = dongles_array[(i + 1) % input_argmts->number_of_coders];
         // "If a coder did not start compiling within
         // time_to_burnout milliseconds since the beginning
         // of their last compile or the beginning of the simulation,
@@ -77,7 +77,7 @@ int main(int argc, char **argv)
     while(i < input_argmts->number_of_coders)
     {
         coders_array[i]->datas_and_mutexes = simulation_data;
-        pthread_create(&coders_array[i]->id, NULL,
+        pthread_create(&coders_array[i]->thread_id, NULL,
                        simulation, &coders_array[i]);
         i++;
     }
