@@ -50,7 +50,7 @@ void swap_coders(t_request *a, t_request *b)
 // the min-heap priority queue
 // It's called every time a coder thread requests acess
 // to dongles
-void add_request(t_priority *queue, pthread_t coder_id, long coder_priority_key)
+void add_request(t_priority *queue, int id, long coder_priority_key)
 {
     int current_idx;
     int parent_idx;
@@ -67,7 +67,7 @@ void add_request(t_priority *queue, pthread_t coder_id, long coder_priority_key)
     // never forget last position it's empty and free to be filled 
     current_idx = queue->size;
     // t_request struct variables are filled
-    queue->coders_priority_queue[current_idx].coder_id = coder_id;
+    queue->coders_priority_queue[current_idx].coder_id = id;
     queue->coders_priority_queue[current_idx].priority_key = coder_priority_key;
 
     // size value is updated to include new coder addition/

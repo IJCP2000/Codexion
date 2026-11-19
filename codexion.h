@@ -99,7 +99,7 @@ t_arguments         *struct_and_check(int argc, char **argv);
 // priority_queue.c
 t_priority          *init_priority_queue(int number_of_coders);
 void                swap_coders(t_request *a, t_request *b);
-void                add_request(t_priority *queue, pthread_t coder_id, long coder_priority_key);
+void                add_request(t_priority *queue, int id, long coder_priority_key);
 // utils.c
 long                get_current_time(void);
 t_dongle            *init_dongle_struct(t_priority *priority_queue);
