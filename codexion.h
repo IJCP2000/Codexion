@@ -68,6 +68,9 @@ typedef struct s_dongle
     pthread_mutex_t mutex;
     long            cooldown_timer;
     bool            is_available;
+    // pthread_cond_t is an operating system waiting list
+    // ,a queue of sleeping thread ids, stored in memory
+    pthread_cond_t  cond;
     t_priority      *coders_priority_queue;
 
 }t_dongle;
@@ -100,6 +103,7 @@ t_arguments         *struct_and_check(int argc, char **argv);
 t_priority          *init_priority_queue(int number_of_coders);
 void                swap_coders(t_request *a, t_request *b);
 void                add_request(t_priority *queue, int id, long coder_priority_key);
+void                pop_request(t_priority *queue);
 // utils.c
 long                get_current_time(void);
 t_dongle            *init_dongle_struct(t_priority *priority_queue);
@@ -110,6 +114,7 @@ t_simulation        *init_simulation(t_arguments *input_argmts,
                                      long starting_time);
 // utils_2.c
 void                free_all(priority_queue, dongles_array, coders_array);
+void	            wake_all_coders(t_simulation *simulation_data);
 // main.c
 t_dongle            **dongles_array_malloc(t_dongle **dongles_array, t_arguments *input_argmts);
 t_coder             **coders_array_malloc(t_coder **coders_array, t_arguments *input_argmts);
@@ -118,5 +123,8 @@ int                 main(int argc, char **argv);
 void                *monitor(t_simulation *simulation_data);
 void                *simulation(void *coder);
 // simulation_utils.c
-long priority_key(int scheduler, t_coder *coder, t_simulation    *datas_and_mutexes);
+bool                thread_should_stop(t_simulation *datas_and_mutexes);
+static struct       timespec ms_to_timespec(long time_in_ms);
+long                priority_key(int scheduler, t_coder *coder, t_simulation    *datas_and_mutexes);
+
 #endif

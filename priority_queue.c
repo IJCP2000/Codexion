@@ -88,3 +88,26 @@ void add_request(t_priority *queue, int id, long coder_priority_key)
             break;
     }
 }
+
+void pop_request(t_priority *queue)
+{
+    int	i;
+	int	child;
+
+	if (!queue || queue->size <= 0)
+		return ;
+	queue->coders_priority_queue[0] = queue->coders_priority_queue[--queue->size];
+	i = 0;
+	while ((2 * i + 1) < queue->size)
+	{
+		child = 2 * i + 1;
+		if (child + 1 < queue->size && queue->coders_priority_queue[child + 1]
+			.priority_key < queue->coders_priority_queue[child].priority_key)
+			child++;
+		if (queue->coders_priority_queue[i].priority_key
+			<= queue->coders_priority_queue[child].priority_key)
+			break ;
+		swap_coders(&queue->coders_priority_queue[i],
+			&queue->coders_priority_queue[child]);
+		i = child;
+}

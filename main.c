@@ -82,6 +82,6 @@ int main(int argc, char **argv)
         i++;
     }
     // Initialize the coder threads
-    free_all(priority_queue, dongles_array, coders_array);
+    free_all(priority_queue, dongles_array, coders_array, input_argmts);
     return (0);
 }

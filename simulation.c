@@ -3,38 +3,45 @@
 // create a function Monitor to check if
 // any coder is burned_out
 // checks the full coders_array
-void *monitor(t_simulation *simulation_data)
+void *monitor(void *arg)
 {
+    t_simulation *simulation_data;
+    simulation_data = (t_simulation *)arg;
     int i;
-    //long time_stamp;
+    int finished_comp;
 
-    i = 0;
-    //time_stamp = 0;
-
-    if (pthread_mutex_init(&simulation_data->message, NULL))
-        return (NULL);
     while(1)
     {
         i = 0;
+        finished_comp = 0;
+        pthread_mutex_lock(&simulation_data->state_mutex);
         // to check all the coders threads and be able to stop
         // once all coder have compiled the required amount
         // of times given during input
-        while ((i < sizeof(&simulation_data->args->number_of_coders)) && 
-               (&simulation_data->compiles_required_completed != true))
+        while (i < simulation_data->args->number_of_coders)
         {
-            pthread_mutex_lock(&simulation_data->message);
             // calculation to see if expected timed to burn out as
             // been reached
             if (get_current_time() - simulation_data->coders[i]->last_compile_start
                 >= simulation_data->args->time_to_burnout)
             {
+                simulation_data->stop_simulation = true;
+                pthread_mutex_lock(&simulation_data->message);
                 //time_stamp = get_current_time() - data->starting_time; 
-                printf("%ld %d burned out\n", (get_current_time() - simulation_data->starting_time), i);
+                printf("%ld %d burned out\n", get_current_time() - simulation_data->starting_time,
+                                                simulation_data->coders[i]->id);
                 pthread_mutex_unlock(&simulation_data->message);
-                return(simulation_data->stop_simulation = true);
+                return(NULL);
             }
+            if (simulation_data->coders[i]->compilations_made == true)
+                finished_comp += 1;
             i++;
         }
+        if (simulation_data->coders[i]->compilations_made
+            >= simulation_data->args->number_of_compiles_required)
+            simulation_data->compiles_required_completed = true;
+        wake_all_coders(simulation_data);
+        pthread_mutex_unlock(&simulation_data->state_mutex);
         usleep(1000);
     }
 }
@@ -55,7 +62,7 @@ void *simulation(void *arg)
 
     while(1)
     {
-
+        
     }
 
 

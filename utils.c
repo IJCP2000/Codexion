@@ -19,13 +19,18 @@ t_dongle *init_dongle_struct(t_priority *priority_queue)
     dongle_struct = malloc(sizeof(t_dongle));
     if(!dongle_struct)
         return (NULL);
-
     if(pthread_mutex_init(&dongle_struct->mutex, NULL) != 0)
     {
         free(dongle_struct);
         return (NULL);
     }
 
+    if (pthread_cond_init(&dongle_struct->cond, NULL) != 0)
+    {
+        pthread_mutex_destroy(&dongle_struct->mutex);
+        return (NULL);
+    }
+    
     dongle_struct->cooldown_timer = 0;
     dongle_struct->is_available = true;
     dongle_struct->coders_priority_queue = priority_queue;
@@ -58,6 +63,9 @@ t_simulation *init_simulation(t_arguments *input_argmts, t_coder **coders_array,
     simulation_struct = malloc(sizeof(t_simulation));
     if(!simulation_struct)
         return  (NULL);
+    // so all mutexes exist before any threads start
+    if (pthread_mutex_init(simulation_struct->message, NULL))
+        return (NULL);
 
     simulation_struct->args = input_argmts;
     simulation_struct->coders = coders_array;
