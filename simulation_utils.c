@@ -1,13 +1,5 @@
 #include "codexion.h"
 
-void print_message(t_simulation *datas_and_mutexes, t_coder *coder)
-{
-    pthread_mutex_lock(&datas_and_mutexes->message);
-    printf("%ld %d has taken a dongle\n",
-           get_current_time() - datas_and_mutexes->starting_time,
-           coder->id);
-    pthread_mutex_unlock(&datas_and_mutexes->message);
-}
 
 bool thread_should_stop(t_simulation *datas_and_mutexes)
 {
@@ -82,7 +74,7 @@ void request_and_take_dongle(t_coder *coder, t_dongle *dongle)
     {
         pop_request(dongle->coders_priority_queue);
         dongle->is_available = false;
-        print_message(datas_and_mutexes, coder);
+        print_message_dongles(datas_and_mutexes, coder);
     }
     pthread_mutex_unlock(&dongle->mutex);
 }

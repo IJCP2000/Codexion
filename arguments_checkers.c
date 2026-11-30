@@ -45,28 +45,28 @@ t_arguments *arguments_structure_filling(int *int_arguments, int scheduler)
 }
 
 // int args checker of validation
-int *validation_int_args(char **argv)
+long    *validation_long_args(char **argv)
 {
     int i;
     i = 0;
-    int *int_arguments;
+    long *long_arguments;
 
-    int_arguments = malloc(sizeof(int) * 7);
-    if (!int_arguments)
+    long_arguments = malloc(sizeof(long) * 7);
+    if (!long_arguments)
         return NULL;
 
     while (i < 7)
     {
-        int_arguments[i] = atoi(argv[i + 1]);
-        if (int_arguments[i] <= 0 && argv[i + 1][0] != '0')
+        long_arguments[i] = atoi(argv[i + 1]);
+        if (long_arguments[i] <= 0 && argv[i + 1][0] != '0')
         {
-            free(int_arguments);
+            free(long_arguments);
+            printf("An invalid long argument was given\n");
             return NULL;
         }
         i++;
     }
-
-    return (int_arguments);
+    return (long_arguments);
 }
 
 // scheduler validator
@@ -84,7 +84,7 @@ int valid_scheduler(char *scheduler)
 t_arguments *struct_and_check(int argc, char **argv)
 {
     int scheduler;
-    int *int_args;
+    long    *long_args;
     t_arguments *args;
 
     scheduler = 0;
@@ -95,17 +95,17 @@ t_arguments *struct_and_check(int argc, char **argv)
         return (NULL);
     }
 
-    int_args = validation_int_args(argv);
+    long_args = validation_long_args(argv);
     scheduler = valid_scheduler(argv[8]);
-    if (int_args == NULL || scheduler == 0)
+    if (long_args == NULL || scheduler == 0)
     {
-        printf("Error: Invalid argument given.");
-        free(int_args);
+        printf("Error: Invalid argument given during input.\n");
+        free(long_args);
         return (NULL);
     }
 
-    args = arguments_structure_filling(int_args, scheduler);
-    free(int_args);
+    args = arguments_structure_filling(long_args, scheduler);
+    free(long_args);
     return (args);
 }
 

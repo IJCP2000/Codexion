@@ -110,4 +110,5 @@ void pop_request(t_priority *queue)
 		swap_coders(&queue->coders_priority_queue[i],
 			&queue->coders_priority_queue[child]);
 		i = child;
+    }
 }

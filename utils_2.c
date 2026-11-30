@@ -1,5 +1,8 @@
 #include "codexion.h"
 
+
+
+
 void free_all(t_priority *priority_queue,
               t_dongle **dongles_array,
               t_coder **coders_array,
@@ -36,3 +39,4 @@ void	wake_all_coders(t_simulation *simulation_data)
 		pthread_mutex_unlock(&simulation_data->dongles[i]->mutex);
 		i++;
 	}
+}

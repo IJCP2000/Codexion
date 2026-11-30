@@ -34,6 +34,7 @@ int main(int argc, char **argv)
     t_dongle **dongles_array;
     t_coder **coders_array;
     t_simulation *simulation_data;
+    pthread_t   thread_monitor;
     long starting_time;
     int i;
     i = 0;
@@ -78,7 +79,15 @@ int main(int argc, char **argv)
     {
         coders_array[i]->datas_and_mutexes = simulation_data;
         pthread_create(&coders_array[i]->thread_id, NULL,
-                       simulation, &coders_array[i]);
+                       simulation, coders_array[i]);
+        i++;
+    }
+    pthread_create(&thread_monitor, NULL, monitor, simulation_data);
+    pthread_join(thread_monitor, NULL);
+    i = 0;
+    while(i < input_argmts->number_of_coders)
+    {
+        pthread_join(coders_array[i]->thread_id, NULL);
         i++;
     }
     // Initialize the coder threads

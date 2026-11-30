@@ -11,16 +11,22 @@
 # include <stdbool.h>
 # include <sys/time.h>
 
+typedef struct s_arguments t_arguments;
+typedef struct s_coder_thread t_coder;
+typedef struct s_request t_request;
+typedef struct s_priority t_priority;
+typedef struct s_dongle t_dongle;
+typedef struct s_simulation t_simulation;
 
 typedef struct s_arguments
 {
     int             number_of_coders;
-    int             time_to_burnout;
-    int             time_to_compile;
-    int             time_to_debug;
-    int             time_to_refactor;
+    long            time_to_burnout;
+    long            time_to_compile;
+    long            time_to_debug;
+    long            time_to_refactor;
     int             number_of_compiles_required;
-    int             dongle_cooldown;
+    long            dongle_cooldown;
     int             scheduler;
 } t_arguments;
 
@@ -29,7 +35,7 @@ typedef struct s_coder_thread
 {
     int             id;
     pthread_t       thread_id;
-    char            *status;
+    int             status;
     int             compilations_made;
     // do i need thread_starting_time ? for what ?
     long            thread_starting_time;
@@ -60,7 +66,7 @@ typedef struct s_priority
     int             size;
     // maximum allocated capacity/ number of coders
     int             capacity;
-}t_priority;
+}   t_priority;
 
 
 typedef struct s_dongle
@@ -73,7 +79,7 @@ typedef struct s_dongle
     pthread_cond_t  cond;
     t_priority      *coders_priority_queue;
 
-}t_dongle;
+}   t_dongle;
 
 typedef struct s_simulation
 {
@@ -92,11 +98,11 @@ typedef struct s_simulation
     // need to create an array *to store the ids
     // of the coders threads who have reached the goal ?
     bool            compiles_required_completed;
-}t_simulation;
+}   t_simulation;
 
 // arguments_checkers.c
 t_arguments         *arguments_structure_filling(int *int_arguments, int scheduler);
-int                 *validation_int_args(char **argv);
+long                *validation_long_args(char **argv);
 int                 valid_scheduler(char *scheduler);
 t_arguments         *struct_and_check(int argc, char **argv);
 // priority_queue.c
@@ -120,11 +126,16 @@ t_dongle            **dongles_array_malloc(t_dongle **dongles_array, t_arguments
 t_coder             **coders_array_malloc(t_coder **coders_array, t_arguments *input_argmts);
 int                 main(int argc, char **argv);
 // simulation.c
-void                *monitor(t_simulation *simulation_data);
+void                *monitor(void *arg);
+void                coder_status_update(t_coder *coder, t_simulation *datas_and_mutexes);
 void                *simulation(void *coder);
 // simulation_utils.c
 bool                thread_should_stop(t_simulation *datas_and_mutexes);
 static struct       timespec ms_to_timespec(long time_in_ms);
-long                priority_key(int scheduler, t_coder *coder, t_simulation    *datas_and_mutexes);
+long                priority_key(int scheduler, t_coder *coder, t_simulation *datas_and_mutexes);
+void                request_and_take_dongle(t_coder *coder, t_dongle *dongle);
+// utils_prints.c
+void                print_message_dongles(t_simulation *datas_and_mutexes, t_coder *coder);
+void                print_coder_status(t_simulation *datas_and_mutexes, t_coder *coder);
 
 #endif

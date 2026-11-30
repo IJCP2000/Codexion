@@ -46,7 +46,7 @@ t_coder *init_coder_struct(int i)
         return  (NULL);
 
     coder_struct->id = i + 1;
-    coder_struct->status = "";
+    coder_struct->status = 0;
     coder_struct->compilations_made = 0;
     coder_struct->thread_starting_time = 0;
     coder_struct->last_compile_start = 0;
@@ -64,7 +64,7 @@ t_simulation *init_simulation(t_arguments *input_argmts, t_coder **coders_array,
     if(!simulation_struct)
         return  (NULL);
     // so all mutexes exist before any threads start
-    if (pthread_mutex_init(simulation_struct->message, NULL))
+    if (pthread_mutex_init(&simulation_struct->message, NULL))
         return (NULL);
 
     simulation_struct->args = input_argmts;

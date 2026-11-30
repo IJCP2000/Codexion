@@ -3,7 +3,7 @@
 // create a function Monitor to check if
 // any coder is burned_out
 // checks the full coders_array
-void *monitor(void *arg)
+void    *monitor(void *arg)
 {
     t_simulation *simulation_data;
     simulation_data = (t_simulation *)arg;
@@ -46,26 +46,51 @@ void *monitor(void *arg)
     }
 }
 
-void *simulation(void *arg)
+// code->status(int): 1-> compiling, 2-> debugging, 3-> refracturing
+void    coder_status_update(t_coder *coder, t_simulation *datas_and_mutexes)
+{
+    if (coder->status + 1 == 4)
+    {
+        pthread_mutex_lock(&datas_and_mutexes->state_mutex);
+        coder->status = 0;
+        pthread_mutex_unlock(&datas_and_mutexes->state_mutex);
+    }
+    else
+    {
+        pthread_mutex_lock(&datas_and_mutexes->state_mutex);
+        coder->status += 1;
+        pthread_mutex_unlock(&datas_and_mutexes->state_mutex);
+    }
+}
+
+
+void    *simulation(void *arg)
 {
     t_coder *coder;
     t_simulation    *datas_and_mutexes;
-    int scheduler;
-
     // specific coder id
     coder = (t_coder *)arg;
     // the struct which contains the mutexes &
     // varaiables such as stop_simulation and
     // compiles_required_completed
     datas_and_mutexes = coder->datas_and_mutexes;
-    scheduler = datas_and_mutexes->args->scheduler;
-
     while(1)
     {
-        
+        if(datas_and_mutexes->stop_simulation)
+            return ;
+        request_and_take_dongle(coder, coder->left_hand);
+        request_and_take_dongle(coder, coder->right_hand);
+        coder_status_update(coder, datas_and_mutexes);
+        print_coder_status(datas_and_mutexes, coder);
+        usleep(datas_and_mutexes->args->time_to_compile * 1000);
+        coder_status_update(coder, datas_and_mutexes);
+        print_coder_status(datas_and_mutexes, coder);
+        usleep(datas_and_mutexes->args->time_to_debug * 1000);
+        coder_status_update(coder, datas_and_mutexes);
+        print_coder_status(datas_and_mutexes, coder);
+        usleep(datas_and_mutexes->args->time_to_refactor * 1000);
+        coder_status_update(coder, datas_and_mutexes);
     }
-
-
 }
 /*
 // import both arrays of coders and dongles
