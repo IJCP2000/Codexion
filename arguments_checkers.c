@@ -16,7 +16,7 @@ long valid_number(long n)
 // filling of the init arguments struct
 // this is done bc a thread can only
 // accept one single pointer argmt
-t_arguments *arguments_structure_filling(int *int_arguments, int scheduler)
+t_arguments *arguments_structure_filling(long *long_arguments, int scheduler)
 {
     // 3 = edf, 4 = fifo
     if(scheduler != 3 && scheduler != 4)
@@ -25,20 +25,20 @@ t_arguments *arguments_structure_filling(int *int_arguments, int scheduler)
         return(NULL);
     }
 
-    if (int_arguments == NULL)
+    if (long_arguments == NULL)
         return(NULL);
     
     t_arguments *variables = malloc(sizeof(t_arguments));
     if(!variables)
         return(NULL);
 
-    variables->number_of_coders = int_arguments[0];
-    variables->time_to_burnout = int_arguments[1];
-    variables->time_to_compile = int_arguments[2];
-    variables->time_to_debug = int_arguments[3];
-    variables->time_to_refactor = int_arguments[4];
-    variables->number_of_compiles_required = int_arguments[5];
-    variables->dongle_cooldown = int_arguments[6];
+    variables->number_of_coders = long_arguments[0];
+    variables->time_to_burnout = long_arguments[1];
+    variables->time_to_compile = long_arguments[2];
+    variables->time_to_debug = long_arguments[3];
+    variables->time_to_refactor = long_arguments[4];
+    variables->number_of_compiles_required = long_arguments[5];
+    variables->dongle_cooldown = long_arguments[6];
     variables->scheduler = scheduler;
 
     return variables;

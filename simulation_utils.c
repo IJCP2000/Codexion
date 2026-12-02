@@ -19,7 +19,7 @@ bool thread_should_stop(t_simulation *datas_and_mutexes)
 //pthread_cond_timedwait is a C library function whose 3rd parameter
 //strictly requires a const struct timespec * split into two fields:
 // tv_sec (whole seconds) and tv_nsec (nanoseconds, 0 to 999,999,999)
-static struct timespec ms_to_timespec(long time_in_ms)
+static struct timespec  ms_to_timespec(long time_in_ms)
 {
     struct timespec ts;
 
@@ -27,16 +27,16 @@ static struct timespec ms_to_timespec(long time_in_ms)
     ts.tv_nsec = (time_in_ms % 1000) * 1000000L;
     return (ts);
 }
-
+//3 = edf, 4 =fifo
 long priority_key(int scheduler, t_coder *coder,
                   t_simulation    *datas_and_mutexes)
 {
-    if (scheduler == 3)
+    if (scheduler == 4)
         return(get_current_time());
-    else if (scheduler == 4)
+    else if (scheduler == 3)
         return((coder->last_compile_start) +(
                 datas_and_mutexes->args->time_to_burnout));
-    return (NULL);
+    return (0);
 }
 
 void request_and_take_dongle(t_coder *coder, t_dongle *dongle)
@@ -48,16 +48,22 @@ void request_and_take_dongle(t_coder *coder, t_dongle *dongle)
     datas_and_mutexes = coder->datas_and_mutexes;
     pthread_mutex_lock(&dongle->mutex);
     key = priority_key(datas_and_mutexes->args->scheduler, coder, coder->datas_and_mutexes);
+    if (key == 0)
+    {
+        printf("Error: Invalid scheduler. simulation_utils\n");
+        datas_and_mutexes->stop_simulation = true;
+        return ;
+    }
     add_request(dongle->coders_priority_queue, coder->id, key);
 
     // mutex status unlock
-    while ((!thread_should_stop(datas_and_mutexes))
-            && (dongle->is_available != true)
+    while (!thread_should_stop(datas_and_mutexes)
+            && (dongle->is_available != true
             ||(coder->id)!= dongle->coders_priority_queue->coders_priority_queue[0].coder_id
-            || (get_current_time() < dongle->cooldown_timer))
+            || get_current_time() < dongle->cooldown_timer))
     {
         if ((dongle->is_available == true)
-            &&((coder->id)!= dongle->coders_priority_queue->coders_priority_queue[0].coder_id))
+            &&((coder->id)== dongle->coders_priority_queue->coders_priority_queue[0].coder_id))
             {
                 ts = ms_to_timespec(dongle->cooldown_timer);
                 // basically the thread is put to "sleep"

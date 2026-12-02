@@ -2,25 +2,29 @@
 
 
 // allocate memory for dongles_array
-t_dongle **dongles_array_malloc(t_dongle **dongles_array, t_arguments *input_argmts)
+t_dongle **dongles_array_malloc(t_arguments *input_argmts)
 {
+    t_dongle **dongles_array;
+
     dongles_array = malloc(sizeof(t_dongle *) * input_argmts->number_of_coders);
     if(!dongles_array)
     {
         free(input_argmts);
-        return(1);
+        return (NULL);
     }
     return(dongles_array);
 }
 
 // allocate memory for coders_array
-t_coder **coders_array_malloc(t_coder **coders_array, t_arguments *input_argmts)
+t_coder **coders_array_malloc(t_arguments *input_argmts)
 {
+    t_coder **coders_array;
+
     coders_array = malloc(sizeof(t_coder *) * input_argmts->number_of_coders);
     if(!coders_array)
     {
         free(input_argmts);
-        return(1);
+        return (NULL);
     }
     return(coders_array);
 }
@@ -44,13 +48,17 @@ int main(int argc, char **argv)
     if(!input_argmts)
         return(1);
 
-    dongles_array = dongles_array_malloc(dongles_array, input_argmts);
-    coders_array = coders_array_malloc(coders_array, input_argmts);
+    dongles_array = dongles_array_malloc(input_argmts);
+    coders_array = coders_array_malloc(input_argmts);
     // stores when the program has been started
     starting_time = get_current_time();
 
     // initialization and consequently memory allocation
     // for dongle & coders structs;
+    // evertyhing needs to be firstly init before
+    //atributing to left & right hand of coders dongles
+    // else segfault as coder will try to get a
+    //priority queue from dongles_array who hasnt been init yet
     while(i < input_argmts->number_of_coders)
     {
         // I can't pass the same priority queue to all doongles
@@ -62,6 +70,11 @@ int main(int argc, char **argv)
         // initialization of coder threads
         coders_array[i] = init_coder_struct(i);
         // positions of the dongles given in subject;
+        i++;
+    }
+    i = 0;
+    while(i < input_argmts->number_of_coders)
+    {
         coders_array[i]->left_hand = dongles_array[i];
         coders_array[i]->right_hand = dongles_array[(i + 1) % input_argmts->number_of_coders];
         // "If a coder did not start compiling within
@@ -91,6 +104,6 @@ int main(int argc, char **argv)
         i++;
     }
     // Initialize the coder threads
-    free_all(priority_queue, dongles_array, coders_array, input_argmts);
+    free_all(simulation_data, dongles_array, coders_array, input_argmts);
     return (0);
 }

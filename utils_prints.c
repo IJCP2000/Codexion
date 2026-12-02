@@ -25,7 +25,7 @@ void    print_coder_status(t_simulation *datas_and_mutexes, t_coder *coder)
                "if coder->status == 0\n");
         return ;
     }
-    if(!datas_and_mutexes->stop_simulation)
+    if (!thread_should_stop(datas_and_mutexes))
     {
         pthread_mutex_lock(&datas_and_mutexes->message);
         printf("%ld %d is %s\n",

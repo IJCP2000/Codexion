@@ -26,21 +26,27 @@ void    *monitor(void *arg)
                 >= simulation_data->args->time_to_burnout)
             {
                 simulation_data->stop_simulation = true;
+                pthread_mutex_unlock(&simulation_data->state_mutex);
+                wake_all_coders(simulation_data);
                 pthread_mutex_lock(&simulation_data->message);
                 //time_stamp = get_current_time() - data->starting_time; 
                 printf("%ld %d burned out\n", get_current_time() - simulation_data->starting_time,
                                                 simulation_data->coders[i]->id);
                 pthread_mutex_unlock(&simulation_data->message);
-                return(NULL);
+                return (NULL);
             }
-            if (simulation_data->coders[i]->compilations_made == true)
+            if (simulation_data->coders[i]->compilations_made >=
+            simulation_data->args->number_of_compiles_required)
                 finished_comp += 1;
             i++;
         }
-        if (simulation_data->coders[i]->compilations_made
-            >= simulation_data->args->number_of_compiles_required)
+        if (finished_comp == simulation_data->args->number_of_coders)
+        {
             simulation_data->compiles_required_completed = true;
-        wake_all_coders(simulation_data);
+            wake_all_coders(simulation_data);
+            pthread_mutex_unlock(&simulation_data->state_mutex);
+            return (NULL);
+        }
         pthread_mutex_unlock(&simulation_data->state_mutex);
         usleep(1000);
     }
@@ -49,18 +55,20 @@ void    *monitor(void *arg)
 // code->status(int): 1-> compiling, 2-> debugging, 3-> refracturing
 void    coder_status_update(t_coder *coder, t_simulation *datas_and_mutexes)
 {
+    pthread_mutex_lock(&datas_and_mutexes->state_mutex);
     if (coder->status + 1 == 4)
-    {
-        pthread_mutex_lock(&datas_and_mutexes->state_mutex);
         coder->status = 0;
-        pthread_mutex_unlock(&datas_and_mutexes->state_mutex);
-    }
     else
     {
-        pthread_mutex_lock(&datas_and_mutexes->state_mutex);
         coder->status += 1;
-        pthread_mutex_unlock(&datas_and_mutexes->state_mutex);
+        if (coder->status == 1)
+        {
+            coder->last_compile_start = get_current_time();
+            print_coder_status(datas_and_mutexes, coder);
+            coder->compilations_made += 1;
+        }
     }
+    pthread_mutex_unlock(&datas_and_mutexes->state_mutex);
 }
 
 
@@ -74,23 +82,39 @@ void    *simulation(void *arg)
     // varaiables such as stop_simulation and
     // compiles_required_completed
     datas_and_mutexes = coder->datas_and_mutexes;
-    while(1)
+    while(!thread_should_stop(datas_and_mutexes))
     {
-        if(datas_and_mutexes->stop_simulation)
-            return ;
-        request_and_take_dongle(coder, coder->left_hand);
-        request_and_take_dongle(coder, coder->right_hand);
+        if (coder->id % 2 == 0)
+        {
+            request_and_take_dongle(coder, coder->right_hand);
+            request_and_take_dongle(coder, coder->left_hand);
+        }
+        else
+        {
+            request_and_take_dongle(coder, coder->left_hand);
+            request_and_take_dongle(coder, coder->right_hand);
+        }
+        if(thread_should_stop(datas_and_mutexes))
+            return (NULL);
         coder_status_update(coder, datas_and_mutexes);
-        print_coder_status(datas_and_mutexes, coder);
         usleep(datas_and_mutexes->args->time_to_compile * 1000);
+        release_dongle(coder->left_hand,
+            datas_and_mutexes->args->dongle_cooldown);
+        release_dongle(coder->right_hand,
+            datas_and_mutexes->args->dongle_cooldown);
         coder_status_update(coder, datas_and_mutexes);
         print_coder_status(datas_and_mutexes, coder);
+        if(thread_should_stop(datas_and_mutexes))
+            return (NULL);
         usleep(datas_and_mutexes->args->time_to_debug * 1000);
         coder_status_update(coder, datas_and_mutexes);
         print_coder_status(datas_and_mutexes, coder);
+        if(thread_should_stop(datas_and_mutexes))
+            return (NULL);
         usleep(datas_and_mutexes->args->time_to_refactor * 1000);
         coder_status_update(coder, datas_and_mutexes);
     }
+    return (NULL);
 }
 /*
 // import both arrays of coders and dongles

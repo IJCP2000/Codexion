@@ -64,8 +64,13 @@ t_simulation *init_simulation(t_arguments *input_argmts, t_coder **coders_array,
     if(!simulation_struct)
         return  (NULL);
     // so all mutexes exist before any threads start
-    if (pthread_mutex_init(&simulation_struct->message, NULL))
+    if (pthread_mutex_init(&simulation_struct->message, NULL) != 0)
         return (NULL);
+    if (pthread_mutex_init(&simulation_struct->state_mutex, NULL) != 0)
+    {
+        pthread_mutex_destroy(&simulation_struct->message);
+        return (NULL);
+    }
 
     simulation_struct->args = input_argmts;
     simulation_struct->coders = coders_array;
