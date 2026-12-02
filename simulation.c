@@ -94,8 +94,6 @@ void    *simulation(void *arg)
             request_and_take_dongle(coder, coder->left_hand);
             request_and_take_dongle(coder, coder->right_hand);
         }
-        if(thread_should_stop(datas_and_mutexes))
-            return (NULL);
         coder_status_update(coder, datas_and_mutexes);
         usleep(datas_and_mutexes->args->time_to_compile * 1000);
         release_dongle(coder->left_hand,

@@ -47,7 +47,9 @@ void request_and_take_dongle(t_coder *coder, t_dongle *dongle)
 
     datas_and_mutexes = coder->datas_and_mutexes;
     pthread_mutex_lock(&dongle->mutex);
+    pthread_mutex_lock(&datas_and_mutexes->state_mutex);
     key = priority_key(datas_and_mutexes->args->scheduler, coder, coder->datas_and_mutexes);
+    pthread_mutex_unlock(&datas_and_mutexes->state_mutex);
     if (key == 0)
     {
         printf("Error: Invalid scheduler. simulation_utils\n");
