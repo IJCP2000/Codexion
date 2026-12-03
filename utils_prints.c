@@ -9,23 +9,21 @@ void    print_message_dongles(t_simulation *datas_and_mutexes, t_coder *coder)
     pthread_mutex_unlock(&datas_and_mutexes->message);
 }
 
-void    print_coder_status(t_simulation *datas_and_mutexes, t_coder *coder)
+void    print_coder_status(t_simulation *datas_and_mutexes, t_coder *coder,
+                           int status)
 {
     char *coder_status;
 
-    pthread_mutex_lock(&datas_and_mutexes->message);
-    if(coder->status == 1)
+    if(status == 1)
         coder_status = "compiling";
-    else if(coder->status == 2)
+    else if(status == 2)
         coder_status = "debugging";
-    else if(coder->status == 3)
+    else if(status == 3)
         coder_status = "refactoring";
-    else if(coder->status == 0)
-    {
-        printf("print_coder_status function shouldn't be reachable"
-               "if coder->status == 0\n");
+    else
         return ;
-    }
+
+    pthread_mutex_lock(&datas_and_mutexes->message);
     if (!thread_should_stop(datas_and_mutexes))
     {
         printf("%ld %d is %s\n",

@@ -39,7 +39,7 @@ long priority_key(int scheduler, t_coder *coder,
     return (0);
 }
 
-void request_and_take_dongle(t_coder *coder, t_dongle *dongle)
+bool    request_and_take_dongle(t_coder *coder, t_dongle *dongle)
 {
     long key;
     t_simulation *datas_and_mutexes;
@@ -49,15 +49,16 @@ void request_and_take_dongle(t_coder *coder, t_dongle *dongle)
     pthread_mutex_lock(&dongle->mutex);
     pthread_mutex_lock(&datas_and_mutexes->state_mutex);
     key = priority_key(datas_and_mutexes->args->scheduler, coder, coder->datas_and_mutexes);
-    pthread_mutex_unlock(&datas_and_mutexes->state_mutex);
     if (key == 0)
     {
-        printf("Error: Invalid scheduler. simulation_utils\n");
+        //printf("Error: Invalid scheduler. simulation_utils\n");
         datas_and_mutexes->stop_simulation = true;
-        return ;
+        pthread_mutex_unlock(&datas_and_mutexes->state_mutex);
+        pthread_mutex_unlock(&dongle->mutex);
+        return (false);
     }
+    pthread_mutex_unlock(&datas_and_mutexes->state_mutex);
     add_request(dongle->coders_priority_queue, coder->id, key);
-
     // mutex status unlock
     while (!thread_should_stop(datas_and_mutexes)
             && (dongle->is_available != true
@@ -82,7 +83,9 @@ void request_and_take_dongle(t_coder *coder, t_dongle *dongle)
     {
         pop_request(dongle->coders_priority_queue);
         dongle->is_available = false;
-        print_message_dongles(datas_and_mutexes, coder);
+        pthread_mutex_unlock(&dongle->mutex);
+        return (true);
     }
     pthread_mutex_unlock(&dongle->mutex);
+    return (false);
 }

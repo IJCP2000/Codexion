@@ -127,19 +127,19 @@ void	                wake_all_coders(t_simulation *simulation_data);
 // main.c
 t_dongle                **dongles_array_malloc(t_arguments *input_argmts);
 t_coder                 **coders_array_malloc(t_arguments *input_argmts);
-int                     main(int argc, char **argv);
 // simulation.c
 void                    *monitor(void *arg);
-void                    coder_status_update(t_coder *coder, t_simulation *datas_and_mutexes);
 void                    *simulation(void *coder);
 // simulation_utils.c
 bool                    thread_should_stop(t_simulation *datas_and_mutexes);
 long                    priority_key(int scheduler, t_coder *coder, t_simulation *datas_and_mutexes);
-void                    request_and_take_dongle(t_coder *coder, t_dongle *dongle);
+bool                    request_and_take_dongle(t_coder *coder, t_dongle *dongle);
 // simulation_utils_2.c
 void                    release_dongle(t_dongle *dongle, long cooldown_duration);
+int                     coder_status_update(t_coder *coder, t_simulation *datas_and_mutexes);
+bool                    compiling_simulation(t_coder *coder, t_simulation *datas_and_mutexes, int status);
 // utils_prints.c
 void                    print_message_dongles(t_simulation *datas_and_mutexes, t_coder *coder);
-void                    print_coder_status(t_simulation *datas_and_mutexes, t_coder *coder);
+void                    print_coder_status(t_simulation *datas_and_mutexes, t_coder *coder, int status);
 
 #endif

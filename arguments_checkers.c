@@ -1,17 +1,5 @@
 #include "codexion.h"
 
-/*
-long valid_number(long n)
-{
-    if (n > 0)
-    {
-        // returns true
-        return 1;
-    }
-    // returns false
-    return 0;
-}
-*/
 
 // filling of the init arguments struct
 // this is done bc a thread can only
@@ -44,6 +32,29 @@ t_arguments *arguments_structure_filling(long *long_arguments, int scheduler)
     return variables;
 }
 
+static bool is_valid_arg(char *str, int idx)
+{
+	long	res;
+	int		i;
+
+	res = 0;
+	i = 0;
+	if (!str || !str[0])
+		return (false);
+	while (str[i])
+	{
+		if (str[i] < '0' || str[i] > '9')
+			return (false);
+		res = res * 10 + (str[i] - '0');
+		if (res > INT_MAX)
+			return (false);
+		i++;
+	}
+	if ((idx == 0 || idx == 1 || idx == 5) && res <= 0)
+		return (false);
+	return (true);
+}
+
 // int args checker of validation
 long    *validation_long_args(char **argv)
 {
@@ -57,13 +68,13 @@ long    *validation_long_args(char **argv)
 
     while (i < 7)
     {
-        long_arguments[i] = atoi(argv[i + 1]);
-        if (long_arguments[i] <= 0 && argv[i + 1][0] != '0')
+        if (!is_valid_arg(argv[i + 1], i))
         {
             free(long_arguments);
             printf("An invalid long argument was given\n");
-            return NULL;
+            return  (NULL);
         }
+        long_arguments[i] = atoi(argv[i + 1]);
         i++;
     }
     return (long_arguments);
@@ -108,29 +119,3 @@ t_arguments *struct_and_check(int argc, char **argv)
     free(long_args);
     return (args);
 }
-
-/*
-int main(void)
-{
-    int result;
-    result = 0;
-
-    result = valid_number(-479);
-    printf("%d", result);
-}
-*/
-/*
-int main(void)
-{   
-    char *test_1;
-    test_1 = "fifo";
-
-    int result;
-    result = 0;
-
-    result = valid_scheduler(test_1);
-    printf("%d", result);
-
-    return 0;
-}
-*/

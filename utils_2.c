@@ -1,15 +1,16 @@
 #include "codexion.h"
 
-
+/*
+mutexes and cond need to be destroyed
+before freeing the structs, to not leave
+any memory alocation left/ cleans up kernel
+bookeping
+*/
 void    free_all(t_simulation *simulation_data,
               t_dongle **dongles_array,
               t_coder **coders_array,
               t_arguments *input_argmts)
 {
-    // mutexes and cond need to be destroyed
-    // before freeing the structs, to not leave
-    // any memory alocation left/ cleans up kernel
-    // bookeping
     int i;
     i = 0;
 
@@ -31,7 +32,11 @@ void    free_all(t_simulation *simulation_data,
     free(coders_array);
 }
 
-
+/*
+basically wake all the threads that may be sleeping,
+so all their mutexes can be closed, and then destroyed
+and alocaation memory freed to end the program
+*/
 void	wake_all_coders(t_simulation *simulation_data)
 {
 	int	i;
@@ -44,16 +49,4 @@ void	wake_all_coders(t_simulation *simulation_data)
 		pthread_mutex_unlock(&simulation_data->dongles[i]->mutex);
 		i++;
 	}
-}
-// check this right way and find a way to make it work
-int    thread_stop_and_release_dongle(t_coder *coder)
-{
-    if(thread_should_stop(coder->datas_and_mutexes))
-    {
-        release_dongle(coder->right_hand,
-                       coder->datas_and_mutexes->args->dongle_cooldown);
-        release_dongle(coder->left_hand,
-                       coder->datas_and_mutexes->args->dongle_cooldown);
-                   
-    }
 }
