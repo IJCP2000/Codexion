@@ -27,6 +27,7 @@ static struct timespec  ms_to_timespec(long time_in_ms)
     ts.tv_nsec = (time_in_ms % 1000) * 1000000L;
     return (ts);
 }
+
 //3 = edf, 4 =fifo
 long priority_key(int scheduler, t_coder *coder,
                   t_simulation    *datas_and_mutexes)
