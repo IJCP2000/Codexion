@@ -53,7 +53,7 @@ If both have same key, the 1st coder to be "made" has priority;
 static bool is_highter_priority(t_request a, t_request b)
 {
     if(a.priority_key != b.priority_key)
-        return(a.priority_key > b.priority_key);
+        return(a.priority_key < b.priority_key);
     return(a.coder_id < b.coder_id);
 }
 
@@ -113,10 +113,10 @@ void pop_request(t_priority *queue)
     {
         coder = 2 * i + 1;
         if (coder + 1 < queue->size
-            && is_higher_priority(queue->coders_priority_queue[coder + 1],
+            && is_highter_priority(queue->coders_priority_queue[coder + 1],
                 queue->coders_priority_queue[coder]))
             coder++;
-        if (is_higher_priority(queue->coders_priority_queue[i],
+        if (is_highter_priority(queue->coders_priority_queue[i],
                 queue->coders_priority_queue[coder]))
             break ;
         swap_coders(&queue->coders_priority_queue[i],

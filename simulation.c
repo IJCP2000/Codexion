@@ -57,27 +57,33 @@ void    *simulation(void *arg)
 {
     t_coder *coder;
     t_simulation    *datas_and_mutexes;
-    //to read coder->status we need to unlock state_mutex
-    // by creating the variable status we contorn the
-    //need to unlock and lock stat_mutex everytime it's checking
+    t_dongle *first;
+    t_dongle *second;
     int status;
-    // specific coder id
+
     coder = (t_coder *)arg;
     // the struct which contains the mutexes &
     // varaiables such as stop_simulation and
     // compiles_required_completed
     datas_and_mutexes = coder->datas_and_mutexes;
     status = 0;
+    first = coder->left_hand;
+    second = coder->right_hand;
+
+    if (coder->id % 2 == 0)
+    {
+        first = coder->right_hand;
+        second = coder->left_hand;
+    }
+
     while(!thread_should_stop(datas_and_mutexes))
     {
-        if(!compiling_simulation(coder, datas_and_mutexes, status))
+        if(!compiling_simulation(coder, first, second, status))
         {
             return (NULL);
         }
         if(thread_should_stop(datas_and_mutexes))
             return (NULL);
-        status = coder_status_update(coder, datas_and_mutexes);
-        print_coder_status(datas_and_mutexes, coder, status);
         usleep(datas_and_mutexes->args->time_to_debug * 1000);
         if(thread_should_stop(datas_and_mutexes))
             return (NULL);

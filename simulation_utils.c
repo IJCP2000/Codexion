@@ -59,6 +59,7 @@ bool    request_and_take_dongle(t_coder *coder, t_dongle *dongle)
     }
     pthread_mutex_unlock(&datas_and_mutexes->state_mutex);
     add_request(dongle->coders_priority_queue, coder->id, key);
+    pthread_cond_broadcast(&dongle->cond);
     // mutex status unlock
     while (!thread_should_stop(datas_and_mutexes)
             && (dongle->is_available != true

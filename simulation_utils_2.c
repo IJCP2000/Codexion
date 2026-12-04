@@ -26,11 +26,7 @@ int    coder_status_update(t_coder *coder, t_simulation *datas_and_mutexes)
     if (coder->status == 1)
     {
         coder->last_compile_start = get_current_time();
-        //print_coder_status(datas_and_mutexes, coder);
-        coder->compilations_made += 1;
     }
-    //else
-        //print_coder_status(datas_and_mutexes, coder);
     coder_status = coder->status;
     pthread_mutex_unlock(&datas_and_mutexes->state_mutex);
     return(coder_status);
@@ -38,30 +34,21 @@ int    coder_status_update(t_coder *coder, t_simulation *datas_and_mutexes)
 
 // if it returns false thread_should_stop was activated
 // program should proceed to close
-bool    compiling_simulation(t_coder *coder, t_simulation *datas_and_mutexes,
-                             int status)
+bool    compiling_simulation(t_coder *coder, t_dongle *first,
+                             t_dongle *second, int status)
 {
-    t_dongle *first;
-    t_dongle *second;
+    t_simulation *datas_and_mutexes;
 
-    if (coder->id % 2 == 0)
-    {
-        first = coder->right_hand;
-        second = coder->left_hand;
-    }
-    else
-    {
-        first = coder->left_hand;
-        second = coder->right_hand;
-    }
+    datas_and_mutexes = coder->datas_and_mutexes;
+    usleep(400);
     if(!request_and_take_dongle(coder, first))
         return(false);
     print_message_dongles(datas_and_mutexes, coder);
     // 1 coder case, the 2 hands try to reach the same dongle
-    if(second = first)
+    if(second == first)
     {
         while(!thread_should_stop(coder->datas_and_mutexes))
-            sleep(1000);
+            usleep(1000);
         release_dongle(first, 0);
         return(false);
     }
@@ -74,6 +61,17 @@ bool    compiling_simulation(t_coder *coder, t_simulation *datas_and_mutexes,
     status = coder_status_update(coder, datas_and_mutexes);
     print_coder_status(datas_and_mutexes, coder, status);
     usleep(datas_and_mutexes->args->time_to_compile * 1000);
+    pthread_mutex_lock(&coder->datas_and_mutexes->state_mutex);
+    coder->compilations_made += 1;
+    // this is done so the prints are as asked in the subject
+    // otherwise other coder will get the release dongle
+    // right away & print before 
+    pthread_mutex_unlock(&coder->datas_and_mutexes->state_mutex);
+    if(!thread_should_stop(datas_and_mutexes))
+    {
+        status = coder_status_update(coder, datas_and_mutexes);
+        print_coder_status(datas_and_mutexes, coder, status);
+    }
     release_dongle(first,
         datas_and_mutexes->args->dongle_cooldown);
     release_dongle(second,

@@ -137,7 +137,8 @@ bool                    request_and_take_dongle(t_coder *coder, t_dongle *dongle
 // simulation_utils_2.c
 void                    release_dongle(t_dongle *dongle, long cooldown_duration);
 int                     coder_status_update(t_coder *coder, t_simulation *datas_and_mutexes);
-bool                    compiling_simulation(t_coder *coder, t_simulation *datas_and_mutexes, int status);
+bool                    compiling_simulation(t_coder *coder, t_dongle *first,
+                                             t_dongle *second, int status);
 // utils_prints.c
 void                    print_message_dongles(t_simulation *datas_and_mutexes, t_coder *coder);
 void                    print_coder_status(t_simulation *datas_and_mutexes, t_coder *coder, int status);

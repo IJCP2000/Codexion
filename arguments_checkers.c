@@ -43,6 +43,8 @@ static bool is_valid_arg(char *str, int idx)
 		return (false);
 	while (str[i])
 	{
+        if(str[i] == ' ' || (str[i] >= '\t' && str[i] <= '\r'))
+            i++;
 		if (str[i] < '0' || str[i] > '9')
 			return (false);
 		res = res * 10 + (str[i] - '0');
