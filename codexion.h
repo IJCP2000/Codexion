@@ -11,25 +11,11 @@
 # include <stdbool.h>
 # include <sys/time.h>
 
-typedef struct s_arguments t_arguments;
 typedef struct s_coder_thread t_coder;
 typedef struct s_request t_request;
 typedef struct s_priority t_priority;
 typedef struct s_dongle t_dongle;
 typedef struct s_simulation t_simulation;
-
-typedef struct s_arguments
-{
-    int                 number_of_coders;
-    long                time_to_burnout;
-    long                time_to_compile;
-    long                time_to_debug;
-    long                time_to_refactor;
-    int                 number_of_compiles_required;
-    long                dongle_cooldown;
-    int                 scheduler;
-} t_arguments;
-
 
 typedef struct s_coder_thread
 {
@@ -83,7 +69,14 @@ typedef struct s_dongle
 
 typedef struct s_simulation
 {
-    t_arguments         *args;
+	int                 number_of_coders;
+    long                time_to_burnout;
+    long                time_to_compile;
+    long                time_to_debug;
+    long                time_to_refactor;
+    int                 number_of_compiles_required;
+    long                dongle_cooldown;
+    int                 scheduler;
     t_coder             **coders;
     t_dongle            **dongles;
     long                starting_time;
@@ -101,10 +94,10 @@ typedef struct s_simulation
 }   t_simulation;
 
 // arguments_checkers.c
-t_arguments             *arguments_structure_filling(long *int_arguments, int scheduler);
+t_simulation             *arguments_structure_filling(long *int_simulation, int scheduler);
 long                    *validation_long_args(char **argv);
 int                     valid_scheduler(char *scheduler);
-t_arguments             *struct_and_check(int argc, char **argv);
+t_simulation             *struct_and_check(int argc, char **argv);
 // priority_queue.c
 t_priority              *init_priority_queue(int number_of_coders);
 void                    swap_coders(t_request *a, t_request *b);
@@ -114,19 +107,18 @@ void                    pop_request(t_priority *queue);
 long                    get_current_time(void);
 t_dongle                *init_dongle_struct(t_priority *priority_queue);
 t_coder                 *init_coder_struct(int i);
-t_simulation            *init_simulation(t_arguments *input_argmts,
+t_simulation            *init_simulation(t_simulation *input_argmts,
                                         t_coder **coders_array,
                                         t_dongle **dongles_array,
                                         long starting_time);
 // utils_2.c
 void                    free_all(t_simulation *simulation_data,
                                 t_dongle **dongles_array,
-                                t_coder **coders_array,
-                                t_arguments *input_argmts);
+                                t_coder **coders_array);
 void	                wake_all_coders(t_simulation *simulation_data);
 // main.c
-t_dongle                **dongles_array_malloc(t_arguments *input_argmts);
-t_coder                 **coders_array_malloc(t_arguments *input_argmts);
+t_dongle                **dongles_array_malloc(t_simulation *input_argmts);
+t_coder                 **coders_array_malloc(t_simulation *input_argmts);
 // simulation.c
 void                    *monitor(void *arg);
 void                    *simulation(void *coder);

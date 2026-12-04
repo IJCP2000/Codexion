@@ -35,7 +35,7 @@ long priority_key(int scheduler, t_coder *coder,
         return(get_current_time());
     else if (scheduler == 3)
         return((coder->last_compile_start) +(
-                datas_and_mutexes->args->time_to_burnout));
+                datas_and_mutexes->time_to_burnout));
     return (0);
 }
 
@@ -48,7 +48,7 @@ bool    request_and_take_dongle(t_coder *coder, t_dongle *dongle)
     datas_and_mutexes = coder->datas_and_mutexes;
     pthread_mutex_lock(&dongle->mutex);
     pthread_mutex_lock(&datas_and_mutexes->state_mutex);
-    key = priority_key(datas_and_mutexes->args->scheduler, coder, coder->datas_and_mutexes);
+    key = priority_key(datas_and_mutexes->scheduler, coder, coder->datas_and_mutexes);
     if (key == 0)
     {
         //printf("Error: Invalid scheduler. simulation_utils\n");

@@ -4,7 +4,7 @@
 // filling of the init arguments struct
 // this is done bc a thread can only
 // accept one single pointer argmt
-t_arguments *arguments_structure_filling(long *long_arguments, int scheduler)
+t_simulation *arguments_structure_filling(long *long_arguments, int scheduler)
 {
     // 3 = edf, 4 = fifo
     if(scheduler != 3 && scheduler != 4)
@@ -16,7 +16,7 @@ t_arguments *arguments_structure_filling(long *long_arguments, int scheduler)
     if (long_arguments == NULL)
         return(NULL);
     
-    t_arguments *variables = malloc(sizeof(t_arguments));
+    t_simulation *variables = malloc(sizeof(t_simulation));
     if(!variables)
         return(NULL);
 
@@ -94,11 +94,11 @@ int valid_scheduler(char *scheduler)
 
 // helper function for arguments chekers
 // main input arguments checker function
-t_arguments *struct_and_check(int argc, char **argv)
+t_simulation *struct_and_check(int argc, char **argv)
 {
     int scheduler;
     long    *long_args;
-    t_arguments *args;
+    t_simulation *args;
 
     scheduler = 0;
 

@@ -55,15 +55,10 @@ t_coder *init_coder_struct(int i)
 }
 
 // t_simulation initialization
-t_simulation *init_simulation(t_arguments *input_argmts, t_coder **coders_array,
+// so all mutexes exist before any threads start
+t_simulation *init_simulation(t_simulation *simulation_struct, t_coder **coders_array,
                               t_dongle **dongles_array, long starting_time)
 {
-    t_simulation *simulation_struct;
-
-    simulation_struct = malloc(sizeof(t_simulation));
-    if(!simulation_struct)
-        return  (NULL);
-    // so all mutexes exist before any threads start
     if (pthread_mutex_init(&simulation_struct->message, NULL) != 0)
         return (NULL);
     if (pthread_mutex_init(&simulation_struct->state_mutex, NULL) != 0)
@@ -71,8 +66,6 @@ t_simulation *init_simulation(t_arguments *input_argmts, t_coder **coders_array,
         pthread_mutex_destroy(&simulation_struct->message);
         return (NULL);
     }
-
-    simulation_struct->args = input_argmts;
     simulation_struct->coders = coders_array;
     simulation_struct->dongles = dongles_array;
     simulation_struct->starting_time = starting_time;

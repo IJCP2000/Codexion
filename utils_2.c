@@ -8,18 +8,16 @@ bookeping
 */
 void    free_all(t_simulation *simulation_data,
               t_dongle **dongles_array,
-              t_coder **coders_array,
-              t_arguments *input_argmts)
+              t_coder **coders_array)
 {
     int i;
     i = 0;
 
     pthread_mutex_destroy(&simulation_data->state_mutex);
     pthread_mutex_destroy(&simulation_data->message);
-    free(simulation_data);
-    while(i < input_argmts->number_of_coders)
+    while(i < simulation_data->number_of_coders)
     {
-        pthread_cond_destroy(&dongles_array[i]->cond);
+		pthread_cond_destroy(&dongles_array[i]->cond);
         pthread_mutex_destroy(&dongles_array[i]->mutex);
         free(dongles_array[i]->coders_priority_queue->coders_priority_queue);
         free(dongles_array[i]->coders_priority_queue);
@@ -27,9 +25,9 @@ void    free_all(t_simulation *simulation_data,
         free(coders_array[i]);
         i++;
     }
-    free(input_argmts);
     free(dongles_array);
     free(coders_array);
+	free(simulation_data);
 }
 
 /*
@@ -42,7 +40,7 @@ void	wake_all_coders(t_simulation *simulation_data)
 	int	i;
 
 	i = 0;
-	while (i < simulation_data->args->number_of_coders)
+	while (i < simulation_data->number_of_coders)
 	{
 		pthread_mutex_lock(&simulation_data->dongles[i]->mutex);
 		pthread_cond_broadcast(&simulation_data->dongles[i]->cond);

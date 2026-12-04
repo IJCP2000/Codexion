@@ -18,12 +18,12 @@ void    *monitor(void *arg)
         // to check all the coders threads and be able to stop
         // once all coder have compiled the required amount
         // of times given during input
-        while (i < simulation_data->args->number_of_coders)
+        while (i < simulation_data->number_of_coders)
         {
             // calculation to see if expected timed to burn out as
             // been reached
             if (get_current_time() - simulation_data->coders[i]->last_compile_start
-                >= simulation_data->args->time_to_burnout)
+                >= simulation_data->time_to_burnout)
             {
                 simulation_data->stop_simulation = true;
                 pthread_mutex_unlock(&simulation_data->state_mutex);
@@ -36,11 +36,11 @@ void    *monitor(void *arg)
                 return (NULL);
             }
             if (simulation_data->coders[i]->compilations_made >=
-            simulation_data->args->number_of_compiles_required)
+            simulation_data->number_of_compiles_required)
                 finished_comp += 1;
             i++;
         }
-        if (finished_comp == simulation_data->args->number_of_coders)
+        if (finished_comp == simulation_data->number_of_coders)
         {
             simulation_data->compiles_required_completed = true;
             pthread_mutex_unlock(&simulation_data->state_mutex);
@@ -84,44 +84,12 @@ void    *simulation(void *arg)
         }
         if(thread_should_stop(datas_and_mutexes))
             return (NULL);
-        usleep(datas_and_mutexes->args->time_to_debug * 1000);
+        usleep(datas_and_mutexes->time_to_debug * 1000);
         if(thread_should_stop(datas_and_mutexes))
             return (NULL);
         status = coder_status_update(coder, datas_and_mutexes);
         print_coder_status(datas_and_mutexes, coder, status);
-        usleep(datas_and_mutexes->args->time_to_refactor * 1000);
+        usleep(datas_and_mutexes->time_to_refactor * 1000);
     }
     return (NULL);
 }
-/*
-// import both arrays of coders and dongles
-void simulation_loop(t_simulation *simulation_data)
-{
-    int i;
-    // array where the coders ids that have already surpassed
-    // number_of_compiles_required are stored
-    int *compiles_required;
-    compiles_required = malloc(simulation_data->args->number_of_coders);
-    if(!compiles_required)
-        return  (NULL);
-    i = 0;
-
-    // need to create an helper function for the threads "actions"
-    // loop trough it continuasly until a coder buns out or 
-    // compiles required is reached by all
-    while(1)
-    {
-        // to wrap the index back around when it goes past the end or before the start
-        if (i > simulation_data->args->number_of_coders)
-            i = (i + 1) % (simulation_data->args->number_of_coders);
-        if ((simulation_data->stop_simulation == true) || 
-    (simulation_data->compiles_required_completed == true))
-        break;
-
-    }
-
-    free(compiles_required);
-}
-// if (!monitor)
-//      return NULL;
-*/

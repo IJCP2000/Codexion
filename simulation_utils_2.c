@@ -60,7 +60,7 @@ bool    compiling_simulation(t_coder *coder, t_dongle *first,
     print_message_dongles(datas_and_mutexes, coder);
     status = coder_status_update(coder, datas_and_mutexes);
     print_coder_status(datas_and_mutexes, coder, status);
-    usleep(datas_and_mutexes->args->time_to_compile * 1000);
+    usleep(datas_and_mutexes->time_to_compile * 1000);
     pthread_mutex_lock(&coder->datas_and_mutexes->state_mutex);
     coder->compilations_made += 1;
     // this is done so the prints are as asked in the subject
@@ -73,8 +73,8 @@ bool    compiling_simulation(t_coder *coder, t_dongle *first,
         print_coder_status(datas_and_mutexes, coder, status);
     }
     release_dongle(first,
-        datas_and_mutexes->args->dongle_cooldown);
+        datas_and_mutexes->dongle_cooldown);
     release_dongle(second,
-        datas_and_mutexes->args->dongle_cooldown);
+        datas_and_mutexes->dongle_cooldown);
     return (true);
 }
