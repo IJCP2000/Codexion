@@ -12,8 +12,9 @@ SRCS		= main.c \
 			  arguments_checkers.c \
 			  priority_queue.c \
 			  simulation.c \
+			  simulation_utils.c \
 			  simulation_dongle_utils.c \
-			  simulation_utils_2.c \
+			  compiling_and_debug.c \
 			  utils.c \
 			  utils_2.c \
 			  utils_prints.c

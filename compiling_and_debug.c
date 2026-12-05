@@ -1,12 +1,12 @@
 /* ************************************************************************** */
 /*                                                                            */
 /*                                                        :::      ::::::::   */
-/*   simulation_utils_2.c                               :+:      :+:    :+:   */
+/*   compiling_and_debug.c                              :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
 /*   By: ide-carv <ide-carv@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/04 23:06:43 by ide-carv          #+#    #+#             */
-/*   Updated: 2026/12/05 18:57:22 by ide-carv         ###   ########.fr       */
+/*   Updated: 2026/12/05 20:05:11 by ide-carv         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -19,26 +19,6 @@ void	release_dongle(t_dongle *dongle, long cooldown_duration)
 	dongle->is_available = true;
 	pthread_cond_broadcast(&dongle->cond);
 	pthread_mutex_unlock(&dongle->mutex);
-}
-
-// code->status(int): 1-> compiling, 2-> debugging, 3-> refracturing
-int	coder_status_update(t_coder *coder, t_simulation *datas_and_mutexes)
-{
-	int	coder_status;
-
-	coder_status = 0;
-	pthread_mutex_lock(&datas_and_mutexes->state_mutex);
-	if (coder->status + 1 == 4)
-		coder->status = 1;
-	else
-		coder->status += 1;
-	if (coder->status == 1)
-	{
-		coder->last_compile_start = get_current_time();
-	}
-	coder_status = coder->status;
-	pthread_mutex_unlock(&datas_and_mutexes->state_mutex);
-	return (coder_status);
 }
 
 void	debug_release_dongles(t_coder *coder,
@@ -70,7 +50,6 @@ bool	compiling_and_debug(t_coder *coder, t_dongle *first,
 	datas_and_mutexes = coder->datas_and_mutexes;
 	if (!request_and_take_dongle(coder, first))
 		return (false);
-	print_message_dongles(datas_and_mutexes, coder);
 	if (second == first)
 	{
 		while (!thread_should_stop(datas_and_mutexes))
@@ -78,7 +57,7 @@ bool	compiling_and_debug(t_coder *coder, t_dongle *first,
 		release_dongle(first, 0);
 		return (false);
 	}
-	usleep(500);
+	usleep(300);
 	if (!request_and_take_dongle(coder, second))
 	{
 		release_dongle(first, 0);

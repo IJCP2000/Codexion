@@ -36,15 +36,15 @@ Great! Now we may initialize the program by passing the 8 mandatory arguments in
 
 - **Deadlock Prevention (Circular Wait)**: If every coder grabbed their left dongle at the exact same moment, everyone would wait forever for their right dongle. To break this circular wait condition, even-numbered coders (`coder->id % 2 == 0`) request their `right_hand` dongle first and `left_hand` second, while odd-numbered coders request their `left_hand` dongle first and `right_hand` second.
 
-- **Single-Coder Edge Case**: When `number_of_coders == 1`, `first` and `second` point to the exact same dongle. After taking that single dongle, `compiling_simulation` detects `second == first`, waits until `thread_should_stop` triggers upon burnout, releases the dongle, and exits without hanging.
+- **Single-Coder Edge Case**: When `number_of_coders == 1`, `first` and `second` point to the exact same dongle. After taking that single dongle, `compiling_and_debug` detects `second == first`, waits until `thread_should_stop` triggers upon burnout, releases the dongle, and exits without hanging.
 
-- **Starvation Prevention**: Under `edf`, each dongle's min-heap orders waiting coders by their burnout deadline (`last_compile_start + time_to_burnout`), with `coder_id` as a tie-breaker so the policy stays deterministic. Whenever a coder adds a request to the queue, it broadcasts on `dongle->cond` so the queue head is re-evaluated right away.
+- **Starvation Prevention**: Under `edf`, each dongle's min-heap orders waiting coders by their burnout deadline (`last_compile_start + time_to_burnout`), with `coder_id` as a tie-breaker so the policy stays deterministic. Whenever a coder enters `waithing_dongle` after adding a request to the queue, it broadcasts on `dongle->cond` so the queue head is re-evaluated right away.
 
 - **Cooldown Enforcement**: Whenever a coder finishes compiling and calls `release_dongle`, `dongle->cooldown_timer` is set to `get_current_time() + cooldown_duration`. The coder at the front of the min-heap uses `pthread_cond_timedwait` until that exact timestamp passes, preventing busy-waiting and making sure no dongle is taken early.
 
-- **Precise Burnout Detection & Thread Wake-up**: A dedicated `monitor` thread checks every `1000` microseconds if any coder reached `time_to_burnout` or if all coders finished `number_of_compiles_required`. As soon as either happens, it updates the stop flag under `state_mutex` and calls `wake_all_coders` to broadcast on every dongle's condition variable so no thread stays stuck sleeping.
+- **Precise Burnout Detection & Thread Wake-up**: A dedicated `monitor` thread checks every `1000` microseconds via `burned_check_comp_counter` if any coder reached `time_to_burnout` or if all coders finished `number_of_compiles_required`. As soon as either happens, it updates the stop flag under `state_mutex` and calls `wake_all_coders` to broadcast on every dongle's condition variable so no thread stays stuck sleeping.
 
-- **Log Serialization**: Every output line goes through `datas_and_mutexes->message` so two threads never mix messages on the same line, and `print_coder_status` double-checks `thread_should_stop` inside the mutex so nothing is printed after `"burned out"`.
+- **Log Serialization**: Every output line goes through `datas_and_mutexes->message` inside `print_coder_status` so two threads never mix messages on the same line, and `print_coder_status` double-checks `thread_should_stop` inside the mutex so nothing is printed after `"burned out"`.
 
 ## Thread synchronization mechanisms
 
@@ -54,7 +54,7 @@ Great! Now we may initialize the program by passing the 8 mandatory arguments in
 
 - **Message Mutex (`simulation_data->message`)**: Serializes all `printf` calls to standard output so timestamps and coder state transitions remain clean and atomic.
 
-- **No Global Mutable Variables**: Every struct, array, mutex, and condition variable is heap-allocated in `main` and passed explicitly through pointers (`t_simulation *` and `t_coder *`).
+- **No Global Mutable Variables**: Every struct, array, mutex, and condition variable is heap-allocated during setup and passed explicitly through pointers (`t_simulation *` and `t_coder *`).
 
 
 ## Project Making (Chronological Program Flow)
@@ -75,53 +75,63 @@ To validate the user input and build the configuration struct (`t_simulation`) b
 
 ### 2. Memory & Synchronization Initialization (`main.c`, `priority_queue.c`, `utils.c`)
 
-**`main`**: Coordinates the whole lifecycle of the program—validating arguments, allocating arrays, initializing dongles/coders/simulation structs, launching threads, joining them, and freeing all memory at the end.
+**`main`**: Coordinates the whole lifecycle of the program—calling `struct_and_check`, initializing arrays and structures via `init_coders_queue_dongles`, and launching/joining all threads and cleaning up memory via `init_sim_threads`.
+
+**`init_coders_queue_dongles`**: Allocates the dongle and coder arrays, initializes each priority queue, dongle, and coder struct, links each coder's `left_hand` and `right_hand` (`(i + 1) % number_of_coders`), sets initial `last_compile_start` timestamps, and calls `init_simulation`.
 
 **`dongles_array_malloc` & `coders_array_malloc`**: Allocate the pointer arrays `t_dongle **` and `t_coder **` sized to `number_of_coders`.
 
-**`get_current_time`**: Uses `gettimeofday()` to return the current time in milliseconds; called first in `main` to save `starting_time` and used throughout the simulation for timestamps and deadlines.
+**`get_current_time`**: Uses `gettimeofday()` to return the current time in milliseconds; used throughout setup and simulation for timestamps, cooldowns, and deadlines.
 
 **`init_priority_queue`**: Allocates a `t_priority` min-heap struct and its internal `t_request` array for each individual dongle.
 
 **`init_dongle_struct`**: Allocates a `t_dongle`, initializes its `mutex` and `cond`, sets `is_available = true`, and attaches its priority queue.
 
-**`init_coder_struct`**: Allocates each `t_coder` with its 1-based `id` (`i + 1`) and initial zeroed counters; `main` then links each coder's `left_hand` and `right_hand` (`(i + 1) % number_of_coders`) and sets `last_compile_start = starting_time`.
+**`init_coder_struct`**: Allocates each `t_coder` with its 1-based `id` (`i + 1`) and initial zeroed counters.
 
-**`init_simulation`**: Allocates `t_simulation` and initializes `message` and `state_mutex` before any thread is spawned.
+**`init_simulation`**: Initializes `message` and `state_mutex` on `t_simulation`, attaches `coders` and `dongles`, records `starting_time`, and sets initial stop flags to `false` before any thread is spawned.
 
-### 3. Simulation Loop, Priority Heap & Arbitration (`simulation.c`, `simulation_utils.c`, `simulation_utils_2.c`, `priority_queue.c`, `utils_prints.c`)
+**`init_sim_threads`**: Attaches `simulation_data` to each coder, spawns all coder threads (`simulation`) and the `monitor` thread via `pthread_create`, waits for them with `pthread_join`, and calls `free_all`.
 
-**`simulation`**: The routine run by each coder thread created via `pthread_create`. It assigns `first` and `second` dongles based on whether `coder->id` is even or odd, and loops through compiling, debugging (`usleep(time_to_debug * 1000)`), and refactoring (`usleep(time_to_refactor * 1000)`) until `thread_should_stop` becomes `true`.
+### 3. Simulation Loop, Priority Heap & Arbitration (`simulation.c`, `compiling_and_debug.c`, `simulation_dongle_utils.c`, `simulation_utils.c`, `priority_queue.c`, `utils_prints.c`)
+
+**`simulation`**: The routine run by each coder thread created via `pthread_create`. It assigns `first` and `second` dongles based on whether `coder->id` is even or odd and calls `compile_debug_refractor`.
+
+**`compile_debug_refractor`**: Loops while `!thread_should_stop(datas_and_mutexes)`, running `compiling_and_debug`, sleeping for `time_to_debug`, updating and printing the refactoring status (`coder_status_update` and `print_coder_status`), and sleeping for `time_to_refactor`.
 
 **`thread_should_stop`**: Locks `state_mutex` and checks whether `stop_simulation` or `compiles_required_completed` has been triggered.
 
-**`compiling_simulation`**: Handles taking `first` and `second` dongles, printing `"has taken a dongle"`, updating status to compiling (`1`), sleeping for `time_to_compile`, incrementing `compilations_made`, updating status to debugging (`2`) before releasing the dongles so logs appear in the exact required order, and releasing both dongles with `dongle_cooldown`.
+**`compiling_and_debug`**: Acquires `first` and `second` dongles via `request_and_take_dongle` (handling the `second == first` single-coder case cleanly), calls `print_and_sleep` to log dongle acquisition and compile, and finishes with `debug_release_dongles`.
 
-**`request_and_take_dongle`**: Locks `dongle->mutex`, calculates the coder's priority key via `priority_key`, inserts the request into the dongle's min-heap via `add_request`, broadcasts on `dongle->cond`, and waits (`pthread_cond_timedwait` when at index `0` waiting for `cooldown_timer`, or `pthread_cond_wait` otherwise) until the dongle is available, the coder is at the root of the heap, and cooldown has passed, finally removing itself with `pop_request`.
+**`print_and_sleep`**: Updates the coder's status to compiling (`1`), logs both dongle acquisitions and the `"is compiling"` status via `print_coder_status`, sleeps for `time_to_compile`, and increments `compilations_made` under `state_mutex`.
+
+**`debug_release_dongles`**: Transitions the coder's status to debugging (`2`) and prints it via `print_coder_status` before calling `release_dongle` on both `first` and `second` with `dongle_cooldown` so logs appear in the exact required order.
+
+**`request_and_take_dongle` & `valid_key`**: Locks `dongle->mutex`, computes the coder's priority key via `priority_key` under `state_mutex` (validating it with `valid_key`), inserts the request into the dongle's min-heap via `add_request`, waits in `waithing_dongle`, and pops itself from the heap via `pop_request` before claiming the dongle (`is_available = false`).
+
+**`waithing_dongle` & `ms_to_timespec`**: Broadcasts on `dongle->cond` and sleeps via `pthread_cond_timedwait` (converting `cooldown_timer` with `ms_to_timespec` when the coder is at index `0` waiting for cooldown) or `pthread_cond_wait` until the dongle is available, the coder is at the root of the heap, and cooldown has passed.
 
 **`priority_key`**: Returns `get_current_time()` for FIFO (`4`) or `coder->last_compile_start + time_to_burnout` for EDF (`3`).
 
 **`add_request`, `is_highter_priority` & `swap_coders`**: Insert a new `t_request` into the min-heap and bubble it up while comparing `priority_key` (breaking ties by smaller `coder_id`).
 
-**`ms_to_timespec`**: Converts the millisecond `cooldown_timer` into a `struct timespec` (`tv_sec` and `tv_nsec`) for `pthread_cond_timedwait`.
-
 **`pop_request`**: Pops the highest-priority coder at index `0` once the dongle is granted and sifts the remaining elements down to maintain the min-heap order.
 
-**`print_message_dongles`**: Locks `message` and prints `<timestamp> <id> has taken a dongle`.
+**`print_message_dongles`**: Prints `<timestamp> <id> has taken a dongle`.
 
 **`coder_status_update`**: Cycles `coder->status` (`1 -> 2 -> 3 -> 1`) under `state_mutex` and updates `last_compile_start = get_current_time()` whenever status becomes `1` (compiling).
 
-**`print_coder_status`**: Locks `message`, verifies `!thread_should_stop()`, and prints `<timestamp> <id> is compiling|debugging|refactoring`.
+**`print_coder_status`**: Locks `message`, verifies `!thread_should_stop()`, prints the two `"has taken a dongle"` messages when entering status `1`, and prints `<timestamp> <id> is compiling|debugging|refactoring`.
 
 **`release_dongle`**: Locks `dongle->mutex`, sets `cooldown_timer = get_current_time() + cooldown_duration`, sets `is_available = true`, and calls `pthread_cond_broadcast(&dongle->cond)` to wake waiting threads.
 
 ### 4. Monitoring & Cleanup (`simulation.c`, `utils_2.c`)
 
-**`monitor`**: Dedicated supervisor thread that checks all coders every `1000` microseconds under `state_mutex`. If `get_current_time() - last_compile_start >= time_to_burnout`, it sets `stop_simulation = true`, prints `<timestamp> <id> burned out` under `message`, and calls `wake_all_coders`. If every coder has reached `number_of_compiles_required`, it sets `compiles_required_completed = true` and wakes all threads.
+**`monitor` & `burned_check_comp_counter`**: Dedicated supervisor thread that locks `state_mutex` every `1000` microseconds and calls `burned_check_comp_counter` to scan all coders. If `get_current_time() - last_compile_start >= time_to_burnout`, it sets `stop_simulation = true`, unlocks `state_mutex`, prints `<timestamp> <id> burned out` under `message`, and calls `wake_all_coders`. If `burned_check_comp_counter` returns a count equal to `number_of_coders`, `monitor` sets `compiles_required_completed = true` and wakes all threads.
 
 **`wake_all_coders`**: Loops through every dongle, locking `dongle->mutex` and calling `pthread_cond_broadcast(&dongle->cond)` so any sleeping coder threads wake up and exit cleanly.
 
-**`free_all`**: Called in `main` after `pthread_join` finishes for the monitor and all coder threads; destroys every mutex and condition variable and frees all allocated heap memory with zero leaks.
+**`free_all`**: Called at the end of `init_sim_threads` after `pthread_join` finishes for the monitor and all coder threads; destroys every mutex and condition variable and frees all allocated heap memory with zero leaks.
 
 
 ## Resources
