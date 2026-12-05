@@ -24,7 +24,9 @@ HEADERS		= codexion.h
 
 all: $(NAME)
 
-$(NAME): $(OBJS)
+lint: 
+
+$(NAME): lint $(OBJS)
 	$(CC) $(CFLAGS) $(OBJS) -o $(NAME)
 
 %.o: %.c $(HEADERS)

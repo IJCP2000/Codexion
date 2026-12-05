@@ -6,7 +6,7 @@
 /*   By: ide-carv <ide-carv@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/04 23:06:43 by ide-carv          #+#    #+#             */
-/*   Updated: 2026/12/05 20:05:11 by ide-carv         ###   ########.fr       */
+/*   Updated: 2026/12/05 21:51:06 by ide-carv         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -63,7 +63,7 @@ bool	compiling_and_debug(t_coder *coder, t_dongle *first,
 		release_dongle(first, 0);
 		return (false);
 	}
-	print_and_sleep(coder, datas_and_mutexes, status);
 	debug_release_dongles(coder, first, second, status);
+	print_and_sleep(coder, datas_and_mutexes, status);
 	return (true);
 }

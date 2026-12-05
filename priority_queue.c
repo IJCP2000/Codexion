@@ -52,7 +52,7 @@ If both have same key, the 1st coder to be "made" has priority;
 static bool	is_highter_priority(t_request a, t_request b)
 {
 	if (a.priority_key != b.priority_key)
-		return (a.priority_key < b.priority_key);
+		return (a.priority_key > b.priority_key);
 	return (a.coder_id < b.coder_id);
 }
 
