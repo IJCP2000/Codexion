@@ -6,12 +6,11 @@
 /*   By: ide-carv <ide-carv@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/04 23:06:43 by ide-carv          #+#    #+#             */
-/*   Updated: 2026/12/05 17:35:21 by ide-carv         ###   ########.fr       */
+/*   Updated: 2026/12/05 18:57:22 by ide-carv         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "codexion.h"
-
 
 void	release_dongle(t_dongle *dongle, long cooldown_duration)
 {
@@ -42,11 +41,29 @@ int	coder_status_update(t_coder *coder, t_simulation *datas_and_mutexes)
 	return (coder_status);
 }
 
+void	debug_release_dongles(t_coder *coder,
+		t_dongle *first, t_dongle *second,
+		int status)
+{
+	t_simulation	*datas_and_mutexes;
+
+	datas_and_mutexes = coder->datas_and_mutexes;
+	if (!thread_should_stop(datas_and_mutexes))
+	{
+		status = coder_status_update(coder, datas_and_mutexes);
+		print_coder_status(datas_and_mutexes, coder, status);
+	}
+	release_dongle(first,
+		datas_and_mutexes->dongle_cooldown);
+	release_dongle(second,
+		datas_and_mutexes->dongle_cooldown);
+}
+
 // if it returns false thread_should_stop was activated
 // program should proceed to close
 // 1 coder case, the 2 hands try to reach the same dongle
-bool	compiling_simulation(t_coder *coder, t_dongle *first,
-							 t_dongle *second, int status)
+bool	compiling_and_debug(t_coder *coder, t_dongle *first,
+							t_dongle *second, int status)
 {
 	t_simulation	*datas_and_mutexes;
 
@@ -56,7 +73,7 @@ bool	compiling_simulation(t_coder *coder, t_dongle *first,
 	print_message_dongles(datas_and_mutexes, coder);
 	if (second == first)
 	{
-		while(!thread_should_stop(coder->datas_and_mutexes))
+		while (!thread_should_stop(datas_and_mutexes))
 			usleep(1000);
 		release_dongle(first, 0);
 		return (false);
@@ -67,21 +84,7 @@ bool	compiling_simulation(t_coder *coder, t_dongle *first,
 		release_dongle(first, 0);
 		return (false);
 	}
-	print_message_dongles(datas_and_mutexes, coder);
-	status = coder_status_update(coder, datas_and_mutexes);
-	print_coder_status(datas_and_mutexes, coder, status);
-	usleep(datas_and_mutexes->time_to_compile * 1000);
-	pthread_mutex_lock(&coder->datas_and_mutexes->state_mutex);
-	coder->compilations_made += 1;
-	pthread_mutex_unlock(&coder->datas_and_mutexes->state_mutex);
-	if (!thread_should_stop(datas_and_mutexes))
-	{
-		status = coder_status_update(coder, datas_and_mutexes);
-		print_coder_status(datas_and_mutexes, coder, status);
-	}
-	release_dongle(first,
-		datas_and_mutexes->dongle_cooldown);
-	release_dongle(second,
-		datas_and_mutexes->dongle_cooldown);
+	print_and_sleep(coder, datas_and_mutexes, status);
+	debug_release_dongles(coder, first, second, status);
 	return (true);
 }

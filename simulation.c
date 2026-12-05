@@ -6,7 +6,7 @@
 /*   By: ide-carv <ide-carv@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/05 16:45:50 by ide-carv          #+#    #+#             */
-/*   Updated: 2026/12/05 17:32:34 by ide-carv         ###   ########.fr       */
+/*   Updated: 2026/12/05 17:52:38 by ide-carv         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -84,7 +84,7 @@ void	compile_debug_refractor(t_coder *coder,
 	status = 0;
 	while (!thread_should_stop(datas_and_mutexes))
 	{
-		if (!compiling_simulation(coder, first, second, status))
+		if (!compiling_and_debug(coder, first, second, status))
 			return ;
 		usleep(datas_and_mutexes->time_to_debug * 1000);
 		if (thread_should_stop(datas_and_mutexes))

@@ -32,3 +32,16 @@ void    print_coder_status(t_simulation *datas_and_mutexes, t_coder *coder,
     }
     pthread_mutex_unlock(&datas_and_mutexes->message);
 }
+
+void	print_and_sleep(t_coder *coder,
+						t_simulation *datas_and_mutexes,
+						int status)
+{
+	print_message_dongles(datas_and_mutexes, coder);
+	status = coder_status_update(coder, datas_and_mutexes);
+	print_coder_status(datas_and_mutexes, coder, status);
+	usleep(datas_and_mutexes->time_to_compile * 1000);
+	pthread_mutex_lock(&datas_and_mutexes->state_mutex);
+	coder->compilations_made += 1;
+	pthread_mutex_unlock(&datas_and_mutexes->state_mutex);
+}
