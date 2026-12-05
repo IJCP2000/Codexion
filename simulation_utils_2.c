@@ -6,7 +6,7 @@
 /*   By: ide-carv <ide-carv@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/04 23:06:43 by ide-carv          #+#    #+#             */
-/*   Updated: 2026/12/04 23:09:21 by ide-carv         ###   ########.fr       */
+/*   Updated: 2026/12/05 17:35:21 by ide-carv         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -51,7 +51,6 @@ bool	compiling_simulation(t_coder *coder, t_dongle *first,
 	t_simulation	*datas_and_mutexes;
 
 	datas_and_mutexes = coder->datas_and_mutexes;
-	usleep(400);
 	if (!request_and_take_dongle(coder, first))
 		return (false);
 	print_message_dongles(datas_and_mutexes, coder);
@@ -62,6 +61,7 @@ bool	compiling_simulation(t_coder *coder, t_dongle *first,
 		release_dongle(first, 0);
 		return (false);
 	}
+	usleep(500);
 	if (!request_and_take_dongle(coder, second))
 	{
 		release_dongle(first, 0);
