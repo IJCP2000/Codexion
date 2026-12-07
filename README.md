@@ -10,6 +10,7 @@ In my perspective, the main objective of this project was to give us the opportu
 
 In my case, I implemented an independent min-heap priority queue inside each dongle structure so that when multiple coders request the same dongle, access is granted according to the chosen scheduler: **FIFO** (`fifo`, First In First Out based on arrival timestamp) or **EDF** (`edf`, Earliest Deadline First based on each coder's burnout deadline `last_compile_start + time_to_burnout`), while also respecting the mandatory `dongle_cooldown` after every release and stopping cleanly through a separate monitor thread.
 
+
 ## Instructions
 
 Firstly dear evaluator, please proceed in compiling the project using the `Makefile` at the root of the repository, which compiles all `.c` files with `-Wall -Wextra -Werror -pthread`:
