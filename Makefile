@@ -4,7 +4,7 @@ CC			= cc
 CFLAGS		= -Wall -Wextra -Werror -pthread -g
 RM			= rm -f
 
-# Default test arguments:
+# test arguments:
 # <coders> <time_to_burnout> <time_to_compile> <time_to_debug> <time_to_refactor> <compiles_required> <cooldown> <scheduler>
 ARGS		?= 4 800 200 200 200 5 10 edf
 
@@ -40,7 +40,6 @@ fclean: clean
 
 re: fclean all
 
-# --- Concurrency & Memory Checkers ---
 
 valgrind: $(NAME)
 	valgrind --leak-check=full --show-leak-kinds=all --track-origins=yes ./$(NAME) $(ARGS)
